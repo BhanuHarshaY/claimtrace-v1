@@ -1,0 +1,23 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      # CPU-only torch first, at the version pinned in requirements.txt, so the next step
+      # does not pull the CUDA wheels. pip accepts 2.x.y+cpu as satisfying torch==2.x.y.
+      - name: Install CPU torch
+        run: pip install "$(grep '^torch==' requirements.txt)" --index-url https://download.pytorch.org/whl/cpu
+      - name: Install requirements
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: python -m pytest -q

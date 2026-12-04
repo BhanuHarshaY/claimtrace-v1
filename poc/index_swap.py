@@ -12,12 +12,13 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from claimtrace import config
 from claimtrace.data import load_patents
-from claimtrace.index import Index, build_passages, encode, load_model, tokenize
+from claimtrace.index import Index, build_passages, encode, load_model, model_ref, tokenize
 from claimtrace.search import search_encoded
 
-POC = config.INDEX_DIR / "poc"
+CORPUS = config.corpus_settings(config.DEFAULT_CORPUS)
+POC = config.index_dir(config.DEFAULT_CORPUS, "poc")
 CURRENT = POC / "current"
-WEEKS = sorted(config.DATA_DIR.glob("patents_ipa*.json"))[:2]
+WEEKS = sorted(CORPUS["data_dir"].glob("patents_ipa*.json"))[:2]
 QUERY = "reduce tire cavity noise with sound absorbers"
 
 
@@ -34,9 +35,9 @@ def build(version: str, n_weeks: int) -> None:
         shutil.copy(week, folder / "data" / week.name)  # each version owns its data snapshot
     texts = build_passages(load_patents(folder / "data", quiet=True))[3]
     bm25 = bm25s.BM25()
-    bm25.index(tokenize(texts), show_progress=False)
+    bm25.index(tokenize(texts, CORPUS["lang"]), show_progress=False)
     bm25.save(folder / "bm25")
-    np.save(folder / "embeddings.npy", encode(load_model(config.MODEL_ID), texts))
+    np.save(folder / "embeddings.npy", encode(load_model(config.MODEL_ID, config.MODEL_REVISION), texts))
     manifest = {"version": version, "model_id": config.MODEL_ID, "passages": len(texts),
                 "weeks": [w.name for w in WEEKS[:n_weeks]]}
     # Written last: a folder without a manifest is an unfinished build and cannot be switched to.
@@ -60,7 +61,7 @@ def search(query: str, model_id: str = config.MODEL_ID) -> None:
         raise Refused(f"query encoder {model_id} != {version} encoder {manifest['model_id']}")
     patents = load_patents(folder / "data", quiet=True)
     index = Index(patents, np.load(folder / "embeddings.npy"),
-                  bm25s.BM25.load(folder / "bm25"), manifest["model_id"])
+                  bm25s.BM25.load(folder / "bm25"), model_ref(manifest["model_id"]), CORPUS["lang"])
     print(f"search on {version} ({len(patents)} patents): {query!r}")
     for r in search_encoded(index, query, encode(index.encoder, [query])[0], k=3):
         print(f"  {r.rank}. {r.doc_number} {r.pub_date} {r.title[:60]}")

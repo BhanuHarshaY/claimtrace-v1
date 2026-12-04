@@ -19,12 +19,13 @@ def training_pairs(index: Index, train_docs: list[str]) -> Dataset:
                               "positive": [abstract_text(p) for p in usable]})
 
 
-def train(index: Index, train_docs: list[str]) -> None:
+def train(corpus: str, index: Index, train_docs: list[str]) -> None:
     pairs = training_pairs(index, train_docs)
-    model = load_model(config.MODEL_ID)
+    model_dir = config.ft_model_dir(corpus)
+    model = load_model(config.MODEL_ID, config.MODEL_REVISION)
     model.max_seq_length = config.MAX_SEQ_LENGTH
     args = SentenceTransformerTrainingArguments(
-        output_dir=str(config.FT_MODEL_DIR.parent / "_trainer"),
+        output_dir=str(model_dir.parent / "_trainer"),
         per_device_train_batch_size=config.TRAIN_BATCH_SIZE,
         learning_rate=config.TRAIN_LR,
         num_train_epochs=config.TRAIN_EPOCHS,
@@ -43,14 +44,16 @@ def train(index: Index, train_docs: list[str]) -> None:
     start = time.perf_counter()
     trainer.train()
     seconds = time.perf_counter() - start
-    model.save(str(config.FT_MODEL_DIR))
+    model.save(str(model_dir))
     losses = [h["loss"] for h in trainer.state.log_history if "loss" in h]
     log = {"pairs": len(pairs), "steps": trainer.state.global_step,
            "start_loss": round(losses[0], 4), "end_loss": round(losses[-1], 4),
            "seconds": round(seconds, 1), "device": str(model.device),
-           "settings": {"base_model": config.MODEL_ID, "batch_size": config.TRAIN_BATCH_SIZE,
+           "settings": {"base_model": config.MODEL_ID, "base_revision": config.MODEL_REVISION, "batch_size": config.TRAIN_BATCH_SIZE,
                         "lr": config.TRAIN_LR, "epochs": config.TRAIN_EPOCHS,
                         "warmup_ratio": config.TRAIN_WARMUP_RATIO,
                         "max_seq_length": config.MAX_SEQ_LENGTH, "seed": config.SEED}}
-    (config.RESULTS_DIR / "train_log.json").write_text(json.dumps(log, indent=2))
+    out_dir = config.results_dir(corpus)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "train_log.json").write_text(json.dumps(log, indent=2))
     print(f"trained: {log}")

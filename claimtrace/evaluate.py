@@ -33,8 +33,6 @@ def make_split(patents: list[Patent]) -> dict:
         "test": sorted(doc for k in keys[:n_test] for doc in groups[k]),
     }
     check_split(patents, split)
-    config.RESULTS_DIR.mkdir(exist_ok=True)
-    (config.RESULTS_DIR / "split.json").write_text(json.dumps(split, indent=2))
     return split
 
 
@@ -48,7 +46,7 @@ def check_split(patents: list[Patent], split: dict) -> None:
     assert not shared_docs and not shared_groups, "train/test leak"
 
 
-def make_queries(index: Index, test_docs: list[str]) -> list[dict]:
+def make_queries(index: Index, test_docs: list[str], same_cpc_min_patents: int) -> list[dict]:
     """Query = the test patent's first non-cancelled claim item; target = that patent."""
     sizes = Counter(p.cpc[:4] for p in index.patents)
     queries = []
@@ -57,7 +55,7 @@ def make_queries(index: Index, test_docs: list[str]) -> list[dict]:
         if p.claims:
             queries.append({"doc_number": doc, "text": p.claims[0].text,
                             "headless": p.claims[0].headless, "subclass": p.cpc[:4],
-                            "same_cpc_slice": sizes[p.cpc[:4]] >= config.SAME_CPC_MIN_PATENTS})
+                            "same_cpc_slice": sizes[p.cpc[:4]] >= same_cpc_min_patents})
     return queries
 
 
@@ -148,8 +146,9 @@ def overlap_stats(index: Index, queries: list[dict]) -> dict:
     for q in queries:
         own = np.flatnonzero(index.passage_patent == index.by_doc[q["doc_number"]])
         texts = [index.texts[i] for i in own if index.kinds[i] in config.EVAL_KINDS]
-        q_tokens = set(tokenize([q["text"]])[0])
-        shares.append(max(len(q_tokens & set(t)) / max(len(q_tokens), 1) for t in tokenize(texts)))
+        q_tokens = set(tokenize([q["text"]], index.lang)[0])
+        shares.append(max(len(q_tokens & set(t)) / max(len(q_tokens), 1)
+                          for t in tokenize(texts, index.lang)))
     s = np.array(shares)
     return {"n": len(s), "median": round(float(np.median(s)), 4),
             "p10": round(float(np.percentile(s, 10)), 4),
@@ -182,53 +181,129 @@ def print_report(split: dict, stats: dict, overlap: dict) -> None:
     print(f"word overlap (descriptive): {overlap}\n")
 
 
-def prepare() -> tuple[Index, dict]:
-    """Build or reuse the base index, the fine-tuned model, and the ft index."""
-    if not (config.INDEX_DIR / config.INDEX_NAME / "manifest.json").exists():
-        build_index()
-    base = Index.load()
+def prepare(corpus: str, check: bool) -> tuple[Index, dict]:
+    """Build or reuse the base index, the fine-tuned model, and the ft index. Check mode never builds."""
+    model_dir = config.ft_model_dir(corpus)
+    base_ready = (config.index_dir(corpus, config.INDEX_NAME) / "manifest.json").exists()
+    model_ready = (model_dir / "modules.json").exists()  # written last by model.save
+    ft_ready = (config.index_dir(corpus, config.FT_INDEX_NAME) / "manifest.json").exists()
+    if check and not (base_ready and model_ready and ft_ready):
+        raise SystemExit(f"eval --check needs the cached base index, fine-tuned model and ft index "
+                         f"for corpus '{corpus}'; run eval first")
+    if not base_ready:
+        build_index(corpus)
+    base = Index.load(corpus)
     split = make_split(base.patents)
-    trained = not (config.FT_MODEL_DIR / "modules.json").exists()  # written last by model.save
-    if trained:
-        train(base, split["train"])
-    if trained or not (config.INDEX_DIR / config.FT_INDEX_NAME / "manifest.json").exists():
-        build_index(config.FT_INDEX_NAME, str(config.FT_MODEL_DIR))
+    if not model_ready:
+        train(corpus, base, split["train"])
+    if not (model_ready and ft_ready):
+        build_index(corpus, config.FT_INDEX_NAME, str(model_dir))
     return base, split
 
 
-def run_eval() -> None:
-    start = time.perf_counter()
-    base, split = prepare()
-    indexes = {name: base if name == config.INDEX_NAME else Index.load(name)
+def evaluate(corpus: str, check: bool) -> tuple[dict, dict, dict]:
+    """Run every system on the test queries. Returns (eval.json content, per-query runs, split)."""
+    base, split = prepare(corpus, check)
+    indexes = {name: base if name == config.INDEX_NAME else Index.load(corpus, name)
                for name, _ in config.EVAL_SYSTEMS.values()}
-    queries = make_queries(base, split["test"])
-    (config.RESULTS_DIR / "runs").mkdir(exist_ok=True)
-    runs = {}
-    for system, (index_name, rank) in config.EVAL_SYSTEMS.items():
-        runs[system] = run_system(indexes[index_name], rank, queries)
-        lines = "".join(json.dumps(row) + "\n" for row in runs[system])
-        (config.RESULTS_DIR / "runs" / f"{system}.jsonl").write_text(lines)
+    min_patents = config.corpus_settings(corpus)["same_cpc_min_patents"]
+    queries = make_queries(base, split["test"], min_patents)
+    runs = {system: run_system(indexes[index_name], rank, queries)
+            for system, (index_name, rank) in config.EVAL_SYSTEMS.items()}
     bm25_miss = {r["doc_number"] for r in runs["bm25"]
                  if r["rank"] is None or r["rank"] > config.BM25_MISS_K}
     systems = {system: slice_metrics(rows, bm25_miss) for system, rows in runs.items()}
     comparisons = compare(runs)
     stats, overlap = query_stats(base, split, queries), overlap_stats(base, queries)
+    print_report(split, stats, overlap)
     out = {"split": {k: v for k, v in split.items() if k not in ("train", "test")},
            "query_stats": stats, "overlap": overlap, "kinds": config.EVAL_KINDS,
-           "same_cpc_min_patents": config.SAME_CPC_MIN_PATENTS, "systems": systems,
+           "same_cpc_min_patents": min_patents, "systems": systems,
            "comparisons": comparisons, "bootstrap_resamples": config.BOOTSTRAP_RESAMPLES}
-    (config.RESULTS_DIR / "eval.json").write_text(json.dumps(out, indent=2))
-    (config.RESULTS_DIR / "metrics.md").write_text(tables(systems, comparisons))
-    print_report(split, stats, overlap)
-    print(tables(systems, comparisons))
-    print("wrote results/eval.json, metrics.md, split.json, runs/*.jsonl")
+    return out, runs, split
+
+
+def run_eval(corpus: str) -> None:
+    start = time.perf_counter()
+    out, runs, split = evaluate(corpus, check=False)
+    out_dir = config.results_dir(corpus)
+    (out_dir / "runs").mkdir(parents=True, exist_ok=True)
+    (out_dir / "split.json").write_text(json.dumps(split, indent=2))
+    for system, rows in runs.items():
+        (out_dir / "runs" / f"{system}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (out_dir / "eval.json").write_text(json.dumps(out, indent=2))
+    (out_dir / "metrics.md").write_text(tables(out["systems"], out["comparisons"]))
+    print(tables(out["systems"], out["comparisons"]))
+    print(f"wrote {out_dir}: eval.json, metrics.md, split.json, runs/*.jsonl")
     print(f"total {time.perf_counter() - start:.1f}s")
 
 
-def load_runs() -> dict[str, dict[str, int | None]]:
+def compare_metrics(stored: dict, new: dict, tolerance: float = config.CHECK_TOLERANCE) -> list[dict]:
+    """Per system and slice: n must match exactly, each check metric must be within the tolerance."""
+    rows = []
+    for system in list(stored) + [s for s in new if s not in stored]:
+        for name in config.CHECK_SLICES:
+            old = stored.get(system, {}).get(name, {})
+            cur = new.get(system, {}).get(name, {})
+            ok = bool(old) and old.get("n") == cur.get("n")
+            row = {"system": system, "slice": name, "n": (old.get("n"), cur.get("n"))}
+            for metric in config.CHECK_METRICS:  # an empty slice has only n
+                a, b = old.get(metric), cur.get(metric)
+                row[metric] = (a, b)
+                if a is not None or b is not None:
+                    # Rounded so that stored 4-decimal values exactly one tolerance apart still pass.
+                    ok = ok and a is not None and b is not None and round(abs(b - a), 6) <= tolerance
+            rows.append({**row, "ok": ok})
+    return rows
+
+
+def rank_changes(stored: dict[str, dict], new: dict[str, list[dict]]) -> dict[str, int]:
+    """Per system: queries whose overall target rank differs from the stored run."""
+    return {system: sum(stored.get(system, {}).get(r["doc_number"]) != r["rank"] for r in rows)
+            for system, rows in new.items()}
+
+
+def check_table(rows: list[dict]) -> str:
+    def metric_cell(old: float | None, new: float | None) -> str:
+        if old is None and new is None:
+            return "n/a"
+        if old is None or new is None:
+            return f"{old} -> {new}"
+        return f"{old:.4f} -> {new:.4f} ({new - old:+.4f})"
+
+    lines = ["| system | slice | n | " + " | ".join(config.CHECK_METRICS) + " | ok |",
+             "|---|---|---|" + "---|" * len(config.CHECK_METRICS) + "---|"]
+    for r in rows:
+        n_old, n_new = r["n"]
+        cells = [f"{n_old} -> {n_new}"] + [metric_cell(*r[m]) for m in config.CHECK_METRICS]
+        lines.append(f"| {r['system']} | {r['slice']} | " + " | ".join(cells)
+                     + f" | {'yes' if r['ok'] else 'NO'} |")
+    return "\n".join(lines)
+
+
+def check_eval(corpus: str) -> None:
+    """Re-run the eval from cached artifacts and compare with the stored eval.json. Writes nothing."""
+    stored_path = config.results_dir(corpus) / "eval.json"
+    if not stored_path.exists():
+        raise SystemExit(f"no stored results at {stored_path}; run eval first")
+    stored = json.loads(stored_path.read_text())
+    out, runs, _ = evaluate(corpus, check=True)
+    rows = compare_metrics(stored["systems"], out["systems"])
+    print(check_table(rows))
+    changes = rank_changes(load_runs(corpus), runs)
+    print("per-query overall rank changes vs stored runs (informational, not gated): "
+          + ", ".join(f"{system} {n}" for system, n in changes.items()))
+    failed = sum(not r["ok"] for r in rows)
+    if failed:
+        raise SystemExit(f"eval --check failed: {failed} of {len(rows)} rows differ by more than "
+                         f"{config.CHECK_TOLERANCE} or in n")
+    print(f"eval --check passed: {len(rows)} rows within {config.CHECK_TOLERANCE}")
+
+
+def load_runs(corpus: str) -> dict[str, dict[str, int | None]]:
     runs = {}
     for system in config.EVAL_SYSTEMS:
-        lines = (config.RESULTS_DIR / "runs" / f"{system}.jsonl").read_text().splitlines()
+        lines = (config.results_dir(corpus) / "runs" / f"{system}.jsonl").read_text().splitlines()
         runs[system] = {row["doc_number"]: row["rank"] for row in map(json.loads, lines)}
     return runs
 
@@ -249,11 +324,13 @@ def error_case(index: Index, query: dict, runs: dict, system: str, rank: str) ->
     return lines + [""]
 
 
-def write_error_cases() -> None:
-    runs = load_runs()
-    ft = Index.load(config.FT_INDEX_NAME)
-    split = json.loads((config.RESULTS_DIR / "split.json").read_text())
-    queries = {q["doc_number"]: q for q in make_queries(ft, split["test"])}
+def write_error_cases(corpus: str) -> None:
+    out_dir = config.results_dir(corpus)
+    runs = load_runs(corpus)
+    ft = Index.load(corpus, config.FT_INDEX_NAME)
+    split = json.loads((out_dir / "split.json").read_text())
+    min_patents = config.corpus_settings(corpus)["same_cpc_min_patents"]
+    queries = {q["doc_number"]: q for q in make_queries(ft, split["test"], min_patents)}
     worst = len(ft.patents) + 1  # stand-in rank for a target that was never scored
 
     def rank(system: str, doc: str) -> int:
@@ -274,6 +351,6 @@ def write_error_cases() -> None:
     for n, doc in enumerate(regressions[: config.ERROR_REGRESSIONS], start=len(misses) + 1):
         out += [f"## {n}. dense-ft regression vs dense-base: {doc}", ""]
         out += error_case(ft, queries[doc], runs, "dense-ft", "dense")
-    (config.RESULTS_DIR / "error_cases.md").write_text("\n".join(out))
-    print(f"wrote results/error_cases.md ({len(misses)} misses, "
+    (out_dir / "error_cases.md").write_text("\n".join(out))
+    print(f"wrote {out_dir / 'error_cases.md'} ({len(misses)} misses, "
           f"{min(len(regressions), config.ERROR_REGRESSIONS)} of {len(regressions)} dense-ft regressions)")

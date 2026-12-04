@@ -1,4 +1,4 @@
-"""CLI: python -m claimtrace build | search."""
+"""CLI: python -m claimtrace build | search | bench | eval | errors."""
 import argparse
 import json
 import time
@@ -7,19 +7,26 @@ from datetime import date
 
 from claimtrace import config
 from claimtrace.bench import run_bench
-from claimtrace.evaluate import run_eval, write_error_cases
+from claimtrace.evaluate import check_eval, run_eval, write_error_cases
 from claimtrace.index import Index, build_index
 from claimtrace.search import Filters, patent_mask, search
 
 
 def parse_args() -> argparse.Namespace:
+    corpus = argparse.ArgumentParser(add_help=False)
+    corpus.add_argument("--corpus", choices=list(config.CORPORA), default=config.DEFAULT_CORPUS)
     parser = argparse.ArgumentParser(prog="claimtrace")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("build", help="build index/base from data/")
-    sub.add_parser("bench", help="time pre-filter vs post-filter hybrid search; writes results/bench.json")
-    sub.add_parser("eval", help="Part 3 evaluation; writes results/eval.json, split.json, runs/")
-    sub.add_parser("errors", help="write results/error_cases.md from the eval runs")
-    s = sub.add_parser("search", help="search with a text query or a patent's first claim item")
+    sub.add_parser("build", parents=[corpus], help="build index/<corpus>/base from the corpus data")
+    sub.add_parser("bench", parents=[corpus],
+                   help="time pre-filter vs post-filter hybrid search; writes results/<corpus>/bench.json")
+    e = sub.add_parser("eval", parents=[corpus],
+                       help="Part 3 evaluation; writes results/<corpus>/eval.json, split.json, runs/")
+    e.add_argument("--check", action="store_true",
+                   help="re-run from cached models and indexes, compare with the stored eval.json, write nothing")
+    sub.add_parser("errors", parents=[corpus], help="write results/<corpus>/error_cases.md from the eval runs")
+    s = sub.add_parser("search", parents=[corpus],
+                       help="search with a text query or a patent's first claim item")
     s.add_argument("query", nargs="?")
     s.add_argument("--patent", help="doc number; query = its first non-cancelled claim item")
     s.add_argument("--cpc", action="append", default=[], help="CPC prefix, repeatable")
@@ -39,7 +46,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def run_search(args: argparse.Namespace) -> None:
-    index = Index.load()
+    index = Index.load(args.corpus)
     filters = Filters(args.cpc, args.kw, args.kw_mode, args.title, args.before)
     query, exclude = args.query, None
     if args.patent:
@@ -75,13 +82,15 @@ def run_search(args: argparse.Namespace) -> None:
 def main() -> None:
     args = parse_args()
     if args.cmd == "build":
-        build_index()
+        build_index(args.corpus)
     elif args.cmd == "bench":
-        run_bench()
+        run_bench(args.corpus)
+    elif args.cmd == "eval" and args.check:
+        check_eval(args.corpus)
     elif args.cmd == "eval":
-        run_eval()
+        run_eval(args.corpus)
     elif args.cmd == "errors":
-        write_error_cases()
+        write_error_cases(args.corpus)
     else:
         run_search(args)
 

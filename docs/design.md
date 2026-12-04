@@ -23,7 +23,7 @@ Postgres is the source of truth. The two engines are rebuildable copies. The pas
 
 **Query path.** Read the active-version pointer once, then use that version's encoder, OpenSearch index and Qdrant collection for the whole query. Send BM25 and vector queries in parallel, each with the filters, so each engine searches only eligible passages. Take the top 1,000 passages from each, reduce to patents by max, fuse with RRF, and fetch evidence from Postgres.
 
-Pre-filtering keeps the intended semantics: RRF ranks patents among eligible candidates. A post-filter ranks against the whole corpus and can reorder results. In the benchmark, post-filter top-10 lists shared 9.25 to 9.75 patents with pre-filter lists (`results/bench.json`).
+Pre-filtering keeps the intended semantics: RRF ranks patents among eligible candidates. A post-filter ranks against the whole corpus and can reorder results. In the benchmark, post-filter top-10 lists shared 9.25 to 9.75 patents with pre-filter lists (`results/vehicles_en/bench.json`).
 
 Keyword filters need an inverted index. The benchmark keyword scan took 3.24 ms for 640 patents. Scaled linearly to 10M, that is an estimated 50.5 s per query (3.24 ms × 15,625). In OpenSearch it is a term lookup.
 
@@ -31,7 +31,7 @@ Keyword filters need an inverted index. The benchmark keyword scan took 3.24 ms 
 
 ## Cost
 
-Inputs from `results/build.json`: 50.425 passages per patent (32,272 / 640) and 781.4 passages/s embedding on Apple MPS (32,272 / 41.3 s).
+Inputs from `results/vehicles_en/build.json`: 50.425 passages per patent (32,272 / 640) and 781.4 passages/s embedding on Apple MPS (32,272 / 41.3 s).
 
 | Item | Arithmetic | Result | Label |
 |---|---|---|---|
@@ -59,7 +59,7 @@ The estimates cover selected resources only; replicas, backups, Postgres, OpenSe
 
 **Re-embedding cost.** Each encoder change re-embeds 504.25M passages, and vector RAM doubles during the switch. First answer: test new encoders on a 1% sample index first. Weakness: a sample can miss regressions in rare CPC areas.
 
-**Duplicate and defective records.** Here, 613 of 640 patents have headless claim items and 119 have no description (`results/build.json`). Corrections and family members add near-duplicates. First answer: `doc_number` is the key, the latest publication wins, defects get flags, and text is never rebuilt. Weakness: family members have different numbers, so related results repeat until family IDs are added.
+**Duplicate and defective records.** Here, 613 of 640 patents have headless claim items and 119 have no description (`results/vehicles_en/build.json`). Corrections and family members add near-duplicates. First answer: `doc_number` is the key, the latest publication wins, defects get flags, and text is never rebuilt. Weakness: family members have different numbers, so related results repeat until family IDs are added.
 
 **Candidate truncation.** Long patents fill many of the top 1,000 passages, so the list can hold far fewer than 1,000 distinct patents. Measure patent-level recall against exact search when choosing the limit.
 

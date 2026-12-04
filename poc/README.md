@@ -2,7 +2,7 @@
 
 A model update changes the embedding space, so the query encoder and the stored vectors must come from the same model version.
 
-Builds versioned indexes from the first 2 weekly files, switches between them atomically, refuses a query encoder that does not match the active version, and rolls back. It reuses the claimtrace build and search code. Outputs go to `index/poc/`.
+Builds versioned indexes from the first 2 weekly files, switches between them atomically, refuses a query encoder that does not match the active version, and rolls back. It reuses the claimtrace build and search code. Outputs go to `index/vehicles_en/poc/`.
 
 ```
 python poc/index_swap.py demo                       # all steps below, printed in order

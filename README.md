@@ -10,7 +10,7 @@ An examiner has one claim or a short description. They need earlier publications
 
 ## Results
 
-Proxy task: the query is the first claim item of a held-out patent and the target is that patent. It measures claim-to-own-patent matching, not prior-art relevance (`results/metrics.md`).
+Proxy task: the query is the first claim item of a held-out patent and the target is that patent. It measures claim-to-own-patent matching, not prior-art relevance (`results/vehicles_en/metrics.md`).
 
 | system | Hit@1 | Hit@10 | Hit@30 | MRR@10 |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ Prerequisites: Python 3.12, about 2 GB of free disk, network access on the first
 **Setup**
 
 ```bash
-git clone https://github.com/BhanuHarshaY/claimtrace.git && cd claimtrace
+git clone https://github.com/BhanuHarshaY/claimtrace-v1.git && cd claimtrace-v1
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 # Unzip the provided data so the 64 patents_ipa*.json files are in data/patent_data_small/
@@ -50,7 +50,7 @@ python -m claimtrace search "reduce tire cavity noise with a sound absorbing mem
 python -m claimtrace search "spoke that connects the hub to the rim" --cpc B60B --kw wheel
 python -m claimtrace search --patent 20250121634   # prior art for a patent in the corpus
 python -m claimtrace search --help                 # all filters and options
-python -m claimtrace bench                         # writes results/bench.json
+python -m claimtrace bench                         # writes results/vehicles_en/bench.json
 ```
 
 **Part 2: proof of concept**
@@ -62,11 +62,11 @@ python poc/index_swap.py demo
 **Part 3: train and evaluate** (about 1.5 minutes on the first run)
 
 ```bash
-python -m claimtrace eval      # trains if needed; writes results/eval.json, metrics.md, runs/
-python -m claimtrace errors    # writes results/error_cases.md
+python -m claimtrace eval      # trains if needed; writes results/vehicles_en/eval.json, metrics.md, runs/
+python -m claimtrace errors    # writes results/vehicles_en/error_cases.md
 ```
 
-Re-running overwrites `results/`. Use `git diff results/` to compare with the committed results. Timings and the fine-tuned numbers may differ slightly on other hardware.
+Re-running overwrites `results/vehicles_en/`. Use `git diff results/vehicles_en/` to compare with the committed results. Timings and the fine-tuned numbers may differ slightly on other hardware.
 
 **Tests**
 
@@ -84,7 +84,7 @@ Naming: the task's "hybrid searching" is what I call filters; "hybrid" here mean
 
 Data decisions:
 
-- I keep a patent with a document number and any text: all 640. 613 have claim items that lost their opening words in extraction and 119 have no description (`results/build.json`). I flag these and never rebuild text. The encoder reads 256 tokens of a passage; BM25 reads all of it.
+- I keep a patent with a document number and any text: all 640. 613 have claim items that lost their opening words in extraction and 119 have no description (`results/vehicles_en/build.json`). I flag these and never rebuild text. The encoder reads 256 tokens of a passage; BM25 reads all of it.
 - The file-name date is the publication week. `--patent` defaults to a cutoff at the query's publication date, an upper bound: the real cutoff is the priority date, which the data lacks. This is a search heuristic from the available metadata, not a legal prior-art determination.
 - The single CPC code has no group separator (`B60C1112FI`), so prefixes longer than 4 characters are ambiguous. Titles repeat: TIRE matches 47 patents.
 
@@ -107,7 +107,7 @@ flowchart LR
   S --> V[eval: first claim item of test patents]
 ```
 
-Timing (hybrid, k=10, median over 8 queries of 5-run medians, encoding excluded, `results/bench.json`). Post-filter ranks everything, then drops patents that fail the filters.
+Timing (hybrid, k=10, median over 8 queries of 5-run medians, encoding excluded, `results/vehicles_en/bench.json`). Post-filter ranks everything, then drops patents that fail the filters.
 
 | filter | candidate patents | pre-filter ms | mask ms | post-filter ms | post / pre | top-10 overlap |
 |---|---|---|---|---|---|---|
@@ -123,7 +123,7 @@ Pre-filtering is faster with every filter because dense scoring covers only allo
 
 ## Part 2: Implementation at scale
 
-[docs/design.md](docs/design.md) describes a 10M-patent design with Postgres, OpenSearch for BM25 and Qdrant for vectors, filters pushed into both engines, versioned indexes, and a cost estimate derived from `results/build.json`. The costs are partial: they use measured laptop throughput and assumed GPU and RAM prices, and exclude replicas and other services. The proof of concept in [poc/](poc/README.md) shows an atomic index switch, a refusal of a mismatched query encoder, and a rollback: `python poc/index_swap.py demo`.
+[docs/design.md](docs/design.md) describes a 10M-patent design with Postgres, OpenSearch for BM25 and Qdrant for vectors, filters pushed into both engines, versioned indexes, and a cost estimate derived from `results/vehicles_en/build.json`. The costs are partial: they use measured laptop throughput and assumed GPU and RAM prices, and exclude replicas and other services. The proof of concept in [poc/](poc/README.md) shows an atomic index switch, a refusal of a mismatched query encoder, and a rollback: `python poc/index_swap.py demo`.
 
 ## Part 3: Evaluation and training
 
@@ -131,19 +131,19 @@ Pre-filtering is faster with every filter because dense scoring covers only allo
 
 **Hypothesis.** Fine-tuning MiniLM on (first claim item, title and abstract) pairs raises dense MRR@10 on held-out patents.
 
-**Data.** Each query's label is its own patent. I grouped patents by title plus the first 100 characters of the abstract, because a title alone groups 47 unrelated TIRE patents. The 618 groups (17 with more than one patent) split 80/20 with seed 13: 505 train, 135 test (`results/split.json`). Queries are each test patent's first claim item; 128 are headless. The corpus is abstract and description passages of all 640 patents, without claims, so a query cannot match its own text.
+**Data.** Each query's label is its own patent. I grouped patents by title plus the first 100 characters of the abstract, because a title alone groups 47 unrelated TIRE patents. The 618 groups (17 with more than one patent) split 80/20 with seed 13: 505 train, 135 test (`results/vehicles_en/split.json`). Queries are each test patent's first claim item; 128 are headless. The corpus is abstract and description passages of all 640 patents, without claims, so a query cannot match its own text.
 
-**Method.** MultipleNegativesRankingLoss with a no-duplicates batch sampler; batch 16, learning rate 2e-5, 3 epochs, 10% warmup, max sequence length 256, seed 13. All settings were fixed in `config.py` before any test-set run. Training took 96 steps and 36.5 s on Apple MPS (`results/train_log.json`).
+**Method.** MultipleNegativesRankingLoss with a no-duplicates batch sampler; batch 16, learning rate 2e-5, 3 epochs, 10% warmup, max sequence length 256, seed 13. All settings were fixed in `config.py` before any test-set run. Training took 96 steps and 36.5 s on Apple MPS (`results/vehicles_en/train_log.json`).
 
 **Metrics.** Hit@1, Hit@10, Hit@30 and MRR@10, with a paired bootstrap (1,000 resamples) for the CI. Slices: same-CPC (subclasses with at least 100 patents) and BM25-miss.
 
-**Results.** See [Results](#results). `results/runs/*.jsonl` holds the per-query ranks behind every number.
+**Results.** See [Results](#results). `results/vehicles_en/runs/*.jsonl` holds the per-query ranks behind every number.
 
-**Analysis.** The proxy is at its ceiling. The highest share of a query's BM25 tokens found in one passage of its own patent has median 0.778 and 10th percentile 0.437, and 45 of 135 queries reach 0.9 (`results/eval.json`). Claims restate the abstract, so BM25 reaches Hit@10 1.000. Training loss went from 0.2166 to 0.0011: in-batch pairs were easy to separate before training. Same-CPC matches overall because the subclass restriction removes only weak competitors. 26 queries (19.3%) exceed 256 tokens.
+**Analysis.** The proxy is at its ceiling. The highest share of a query's BM25 tokens found in one passage of its own patent has median 0.778 and 10th percentile 0.437, and 45 of 135 queries reach 0.9 (`results/vehicles_en/eval.json`). Claims restate the abstract, so BM25 reaches Hit@10 1.000. Training loss went from 0.2166 to 0.0011: in-batch pairs were easy to separate before training. Same-CPC matches overall because the subclass restriction removes only weak competitors. 26 queries (19.3%) exceed 256 tokens.
 
 Error analysis found two cancelled-claim markers the parser missed (one test query, one training pair). I fixed the parser and re-ran all systems. Pre-fix results are in the commit history.
 
-Error cases (`results/error_cases.md`):
+Error cases (`results/vehicles_en/error_cases.md`):
 
 1. 20240286439, hybrid-ft rank 19 (BM25 3, dense-ft 48). The headless query is a "wherein" clause that lists rubbers and parts by weight, and the top 3 are other tire patents whose description paragraphs list the same rubbers. Likely cause: a headless generic materials list that dense ranks low.
 2. 20250100329, hybrid-ft rank 7 (BM25 6, dense-ft 20). The headless query lists steps that join two elastomer components by friction, and the top 3 are tire patents with generic elastomer paragraphs; the first 200 characters of the target abstract do not mention these steps. Likely cause: headless generic process steps.

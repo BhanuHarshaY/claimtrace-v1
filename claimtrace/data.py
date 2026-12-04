@@ -79,8 +79,15 @@ def to_patent(raw: dict, pub_date: date) -> Patent | None:
     return Patent(doc, title, abstract, paragraphs, claims, cpc, pub_date, flags)
 
 
-def load_patents(data_dir: Path = config.DATA_DIR, quiet: bool = False) -> list[Patent]:
+def data_files(data_dir: Path) -> list[Path]:
     files = sorted(data_dir.glob("patents_ipa*.json"))
+    if not files:
+        raise FileNotFoundError(f"no patents_ipa*.json files in {data_dir}")
+    return files
+
+
+def load_patents(data_dir: Path, quiet: bool = False) -> list[Patent]:
+    files = data_files(data_dir)
     patents, dropped = [], 0
     for path in files:
         pub_date = pub_date_from_filename(path.name)
@@ -97,9 +104,9 @@ def load_patents(data_dir: Path = config.DATA_DIR, quiet: bool = False) -> list[
     return patents
 
 
-def data_hash(data_dir: Path = config.DATA_DIR) -> str:
+def data_hash(data_dir: Path) -> str:
     digest = hashlib.sha256()
-    for path in sorted(data_dir.glob("patents_ipa*.json")):
+    for path in data_files(data_dir):
         digest.update(path.name.encode())
         digest.update(path.read_bytes())
     return digest.hexdigest()

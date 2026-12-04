@@ -36,8 +36,8 @@ def index():
     ]
     texts = build_passages(patents)[3]
     bm25 = bm25s.BM25()
-    bm25.index(tokenize(texts), show_progress=False)
-    return Index(patents, encode(FakeEncoder(), texts), bm25, model_id="not-a-model")
+    bm25.index(tokenize(texts, "en"), show_progress=False)
+    return Index(patents, encode(FakeEncoder(), texts), bm25, {"source": "hub", "id": "not-a-model"}, lang="en")
 
 
 FILTERS = [

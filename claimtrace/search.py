@@ -76,7 +76,7 @@ def dense_scores(index: Index, q: np.ndarray, rows: np.ndarray) -> tuple[np.ndar
 
 
 def bm25_scores(index: Index, query: str, rows: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    ids = index.bm25.get_tokens_ids(tokenize([query])[0])
+    ids = index.bm25.get_tokens_ids(tokenize([query], index.lang)[0])
     if not ids:
         return np.full(len(index.patents), -np.inf), np.full(len(index.patents), -1)
     # bm25s scores every passage, so filters do not reduce BM25 work here.

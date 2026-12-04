@@ -3,12 +3,48 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data" / "patent_data_small"
-INDEX_DIR = ROOT / "index"
-RESULTS_DIR = ROOT / "results"
+INDEX_ROOT = ROOT / "index"
+RESULTS_ROOT = ROOT / "results"
+MODELS_ROOT = ROOT / "models"
 INDEX_NAME = "base"
 
+# Corpus-specific settings. lang is the bm25s stopword language.
+# same_cpc_min_patents: the same-CPC eval slice only covers subclasses with at least this many
+# patents (B60B, B60C here); smaller subclasses leave so few candidates that the hit is automatic.
+CORPORA = {
+    "vehicles_en": {"data_dir": ROOT / "data" / "patent_data_small", "lang": "en",
+                    "same_cpc_min_patents": 100},
+}
+DEFAULT_CORPUS = "vehicles_en"
+
+
+def corpus_settings(corpus: str) -> dict:
+    if corpus not in CORPORA:
+        raise ValueError(f"unknown corpus '{corpus}'; known: {', '.join(CORPORA)}")
+    return CORPORA[corpus]
+
+
+def index_dir(corpus: str, name: str) -> Path:
+    corpus_settings(corpus)
+    return INDEX_ROOT / corpus / name
+
+
+def results_dir(corpus: str) -> Path:
+    corpus_settings(corpus)
+    return RESULTS_ROOT / corpus
+
+
+def ft_model_dir(corpus: str) -> Path:
+    corpus_settings(corpus)
+    return MODELS_ROOT / corpus / "claimtrace-ft"
+
+
 MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
+# Hub commit the base model is loaded from, so a change on the Hub's main branch cannot change the
+# encoder. It is the commit behind the existing base embeddings: eval --check reproduces them exactly.
+MODEL_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+# The file whose sha256 a manifest records. A sharded checkpoint has no single file and is refused.
+WEIGHTS_FILE = "model.safetensors"
 BATCH_SIZE = 64
 SEED = 13
 
@@ -59,9 +95,6 @@ EVAL_KINDS = ["abstract", "description"]  # claims left out, so a query cannot m
 HIT_KS = (1, 10, 30)
 MRR_K = 10
 BM25_MISS_K = 10
-# Same-CPC slice only for subclasses with at least this many patents (B60B, B60C here).
-# Smaller subclasses leave so few candidates that the hit is automatic.
-SAME_CPC_MIN_PATENTS = 100
 EVAL_SYSTEMS = {  # system -> (index name, rank mode)
     "bm25": ("base", "bm25"),
     "dense-base": ("base", "dense"),
@@ -72,9 +105,13 @@ EVAL_SYSTEMS = {  # system -> (index name, rank mode)
 COMPARISONS = [("dense-ft", "dense-base"), ("hybrid-ft", "hybrid-base")]  # (system, baseline)
 BOOTSTRAP_RESAMPLES = 1000
 OVERLAP_HIGH = 0.9  # descriptive statistic only, not used for any decision
+# eval --check: largest allowed absolute difference from the stored eval.json, per system and slice.
+# With 135 queries one query moving in or out of the top 10 changes Hit@10 by 0.0074.
+CHECK_TOLERANCE = 0.005
+CHECK_METRICS = ("mrr@10", "hit@10")
+CHECK_SLICES = ("overall", "same_cpc", "bm25_miss")  # an empty slice is compared on n only
 
 # Part 3 training. Fixed before any fine-tuned test-set run.
-FT_MODEL_DIR = ROOT / "models" / "claimtrace-ft"
 FT_INDEX_NAME = "ft"
 TRAIN_BATCH_SIZE = 16
 TRAIN_LR = 2e-5

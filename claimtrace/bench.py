@@ -42,7 +42,7 @@ def post_filter(index: Index, query: str, q: np.ndarray, filters: Filters, k: in
 
 def time_query(index: Index, query: str, q: np.ndarray, filters: Filters, k: int) -> dict:
     rows = allowed_rows(index, filters)
-    token_ids = index.bm25.get_tokens_ids(tokenize([query])[0])
+    token_ids = index.bm25.get_tokens_ids(tokenize([query], index.lang)[0])
     pre = {r.doc_number for r in search_encoded(index, query, q, filters, "hybrid", k)}
     post = {r.doc_number for r in post_filter(index, query, q, filters, k)}
     return {
@@ -82,8 +82,8 @@ def markdown(rows: list[dict], k: int) -> str:
     return "\n".join(lines)
 
 
-def run_bench() -> None:
-    index = Index.load()
+def run_bench(corpus: str) -> None:
+    index = Index.load(corpus)
     model = index.encoder
     queries, k = config.BENCH_QUERIES, config.BENCH_K
     configs = {name: Filters(**spec) for name, spec in config.BENCH_FILTERS.items()}
@@ -111,8 +111,8 @@ def run_bench() -> None:
         "encode_ms_median": round(statistics.median(encode_ms), 3),
         "configs": rows,
     }
-    config.RESULTS_DIR.mkdir(exist_ok=True)
-    path = config.RESULTS_DIR / "bench.json"
+    path = config.results_dir(corpus) / "bench.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=2, default=str))
     print(f"query encode (once per query, not in the times below): "
           f"median {out['encode_ms_median']:.2f} ms over {len(queries)} queries")
