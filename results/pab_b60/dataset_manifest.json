@@ -1,0 +1,43 @@
+{
+  "dataset": "prior-art-bench-v1",
+  "sources": [
+    {
+      "name": "prior-art-bench-v1",
+      "url": "https://huggingface.co/datasets/patentmechanics/prior-art-bench-v1",
+      "revision": "856ada40cd3db8b32ce35a5f9900d79d6b12f6ca",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "downloaded": "2026-12-09"
+    }
+  ],
+  "verified": "each file's sha256 and size equal the Hub's LFS metadata at the pinned revision",
+  "files": {
+    "queries": {
+      "path": "data/eval/prior-art-bench-v1/856ada40/queries/queries.parquet",
+      "repo_file": "queries/queries.parquet",
+      "bytes": 29325970,
+      "sha256": "3628b75d3874b7d362e8b70690eaf3e3dfec65e471b6b19c69fce9f10e02f9e6",
+      "rows": 11968
+    },
+    "qrels": {
+      "path": "data/eval/prior-art-bench-v1/856ada40/qrels/qrels.parquet",
+      "repo_file": "qrels/qrels.parquet",
+      "bytes": 310901,
+      "sha256": "1d0fb19dd7a81d020b5eedd2c84a6f8f08fc1f395e4559c033576f56ec0a7a6c",
+      "rows": 32880
+    },
+    "cpc_members": {
+      "path": "data/eval/prior-art-bench-v1/856ada40/cpc-members/cpc_members.parquet",
+      "repo_file": "cpc-members/cpc_members.parquet",
+      "bytes": 19973124,
+      "sha256": "d176d19937e1f3fe3b31b32b17bae7761f3d8dbc8db843d012d2b2645643435a",
+      "rows": 589771
+    }
+  },
+  "command": "python -m claimtrace validate --fetch",
+  "code_commit": {
+    "commit": "595ee80550289080eae38cf796fd74f772d535b5",
+    "dirty": true
+  },
+  "created": "2026-12-09T05:46:48+00:00"
+}

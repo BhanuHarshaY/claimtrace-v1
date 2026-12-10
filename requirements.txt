@@ -3,6 +3,8 @@ bm25s==0.3.17
 numpy==2.5.5
 pytest==9.2.0
 datasets==5.2.0
+# Reads the prior-art-bench-v1 parquet files; already installed by datasets.
+pyarrow==26.0.1
 accelerate==1.16.0
 # Imported directly to hash the pinned base model's cached weights file.
 huggingface_hub==2.5.0

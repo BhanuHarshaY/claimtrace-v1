@@ -1,4 +1,4 @@
-"""CLI: python -m claimtrace build | search | bench | eval | errors."""
+"""CLI: python -m claimtrace build | search | bench | eval | errors | validate."""
 import argparse
 import json
 import time
@@ -9,6 +9,8 @@ from claimtrace import config
 from claimtrace.bench import run_bench
 from claimtrace.evaluate import check_eval, run_eval, write_error_cases
 from claimtrace.index import Index, build_index
+from claimtrace.pab import fetch_validation_files
+from claimtrace.validation import prepare, run_validate
 from claimtrace.search import Filters, patent_mask, search
 
 
@@ -25,6 +27,14 @@ def parse_args() -> argparse.Namespace:
     e.add_argument("--check", action="store_true",
                    help="re-run from cached models and indexes, compare with the stored eval.json, write nothing")
     sub.add_parser("errors", parents=[corpus], help="write results/<corpus>/error_cases.md from the eval runs")
+    about = ("T2 label validation against Patent Center; never builds anything. Without a flag: score the "
+             "filled worksheets, write results/pab_b60/validation.json, print PASS, FAIL or CHECK 10 MORE")
+    v = sub.add_parser("validate", help=about, description=about)
+    step = v.add_mutually_exclusive_group()
+    step.add_argument("--fetch", action="store_true",
+                      help="download the validation files at the pinned revision and write or verify the manifest")
+    step.add_argument("--sample", action="store_true",
+                      help="draw the seeded list of 20 queries and write the round-1 worksheet")
     s = sub.add_parser("search", parents=[corpus],
                        help="search with a text query or a patent's first claim item")
     s.add_argument("query", nargs="?")
@@ -91,6 +101,12 @@ def main() -> None:
         run_eval(args.corpus)
     elif args.cmd == "errors":
         write_error_cases(args.corpus)
+    elif args.cmd == "validate" and args.fetch:
+        fetch_validation_files()
+    elif args.cmd == "validate" and args.sample:
+        prepare()
+    elif args.cmd == "validate":
+        run_validate()
     else:
         run_search(args)
 

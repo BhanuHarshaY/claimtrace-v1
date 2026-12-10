@@ -428,7 +428,8 @@ The Thinkstruct homepage (www.thinkstruct.com, read 2026-12-04) states "98 perce
 
 ## Amendments
 
-None.
+1. 2026-12-09. T2 query count, measured when the validation sample was drawn (`results/pab_b60/validation/queries.json`): 192 queries and 380 claim-1 labels, against the estimated 197 and 387. The estimate split `rel_claims` on commas only, but the field also separates claim lists with `|`; it also did not apply query rule 3. No rule changed. `rel_claims` uses an undocumented `|` separator; it is read as a list separator, and claim 1 is in the first part for all 380 claim-1 labels, so either reading gives the same label set.
+2. 2026-12-09. The manifest's dirty flag checks the paths that produce data (`claimtrace/`, `requirements.txt`), listed in the manifest as `paths_checked`, not the whole working tree. A whole-tree check marks the record dirty whenever the manifest itself is being regenerated.
 
 ## Attribution
 

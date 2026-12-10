@@ -1,0 +1,205 @@
+{
+  "rule_counts": {
+    "queries_read": 11968,
+    "rule1_office_action": 5000,
+    "rule2_b60": 248,
+    "rule3_claim1": 229,
+    "rule4_claim1_label": 192,
+    "claim1_labels": 380,
+    "flagged_labels_failing_recheck": 0,
+    "claim1_labels_with_claim1_outside_first_part": 0
+  },
+  "method": "random.Random(13).sample(sorted T2 query IDs, 20)",
+  "queries": [
+    {
+      "rank": 1,
+      "query_id": "us_oa:16279087",
+      "split": "test",
+      "app_number": "16279087",
+      "publication_number": "US20190176611A1",
+      "priority_date": "2019-02-19",
+      "claim1_labels": 1
+    },
+    {
+      "rank": 2,
+      "query_id": "us_oa:16344838",
+      "split": "dev",
+      "app_number": "16344838",
+      "publication_number": "US20190251761A1",
+      "priority_date": "2016-11-16",
+      "claim1_labels": 1
+    },
+    {
+      "rank": 3,
+      "query_id": "us_oa:18353140",
+      "split": "test",
+      "app_number": "18353140",
+      "publication_number": "US20240067024A1",
+      "priority_date": "2023-07-17",
+      "claim1_labels": 1
+    },
+    {
+      "rank": 4,
+      "query_id": "us_oa:15872603",
+      "split": "dev",
+      "app_number": "15872603",
+      "publication_number": "US20190079527A1",
+      "priority_date": "2018-01-16",
+      "claim1_labels": 1
+    },
+    {
+      "rank": 5,
+      "query_id": "us_oa:18158473",
+      "split": "test",
+      "app_number": "18158473",
+      "publication_number": "US20230242091A1",
+      "priority_date": "2022-01-28",
+      "claim1_labels": 2
+    },
+    {
+      "rank": 6,
+      "query_id": "us_oa:16185894",
+      "split": "dev",
+      "app_number": "16185894",
+      "publication_number": "US20190097493A1",
+      "priority_date": "2016-05-19",
+      "claim1_labels": 4
+    },
+    {
+      "rank": 7,
+      "query_id": "us_oa:18238163",
+      "split": "test",
+      "app_number": "18238163",
+      "publication_number": "US20240134409A1",
+      "priority_date": "2022-10-18",
+      "claim1_labels": 1
+    },
+    {
+      "rank": 8,
+      "query_id": "us_oa:15763933",
+      "split": "test",
+      "app_number": "15763933",
+      "publication_number": "US20180273723A1",
+      "priority_date": "2015-09-30",
+      "claim1_labels": 1
+    },
+    {
+      "rank": 9,
+      "query_id": "us_oa:16145821",
+      "split": "dev",
+      "app_number": "16145821",
+      "publication_number": "US20190100197A1",
+      "priority_date": "2017-09-29",
+      "claim1_labels": 2
+    },
+    {
+      "rank": 10,
+      "query_id": "us_oa:18108181",
+      "split": "test",
+      "app_number": "18108181",
+      "publication_number": "US20230336016A1",
+      "priority_date": "2022-04-15",
+      "claim1_labels": 3
+    },
+    {
+      "rank": 11,
+      "query_id": "us_oa:18721689",
+      "split": "test",
+      "app_number": "18721689",
+      "publication_number": "US20250052397A1",
+      "priority_date": "2021-12-21",
+      "claim1_labels": 1
+    },
+    {
+      "rank": 12,
+      "query_id": "us_oa:15670771",
+      "split": "test",
+      "app_number": "15670771",
+      "publication_number": "US20180039285A1",
+      "priority_date": "2017-08-07",
+      "claim1_labels": 1
+    },
+    {
+      "rank": 13,
+      "query_id": "us_oa:15426684",
+      "split": "test",
+      "app_number": "15426684",
+      "publication_number": "US20170225609A1",
+      "priority_date": "2016-02-10",
+      "claim1_labels": 2
+    },
+    {
+      "rank": 14,
+      "query_id": "us_oa:17404372",
+      "split": "test",
+      "app_number": "17404372",
+      "publication_number": "US20220075883A1",
+      "priority_date": "2019-02-22",
+      "claim1_labels": 2
+    },
+    {
+      "rank": 15,
+      "query_id": "us_oa:16057914",
+      "split": "dev",
+      "app_number": "16057914",
+      "publication_number": "US20190047524A1",
+      "priority_date": "2017-08-10",
+      "claim1_labels": 2
+    },
+    {
+      "rank": 16,
+      "query_id": "us_oa:18918137",
+      "split": "test",
+      "app_number": "18918137",
+      "publication_number": "US20250036952A1",
+      "priority_date": "2019-01-04",
+      "claim1_labels": 1
+    },
+    {
+      "rank": 17,
+      "query_id": "us_oa:16348902",
+      "split": "test",
+      "app_number": "16348902",
+      "publication_number": "US20190264760A1",
+      "priority_date": "2017-11-08",
+      "claim1_labels": 3
+    },
+    {
+      "rank": 18,
+      "query_id": "us_oa:15205626",
+      "split": "test",
+      "app_number": "15205626",
+      "publication_number": "US20180010374A1",
+      "priority_date": "2016-07-08",
+      "claim1_labels": 3
+    },
+    {
+      "rank": 19,
+      "query_id": "us_oa:17014078",
+      "split": "dev",
+      "app_number": "17014078",
+      "publication_number": "US20210097786A1",
+      "priority_date": "2020-09-08",
+      "claim1_labels": 2
+    },
+    {
+      "rank": 20,
+      "query_id": "us_oa:15670675",
+      "split": "test",
+      "app_number": "15670675",
+      "publication_number": "US20180037215A1",
+      "priority_date": "2016-08-08",
+      "claim1_labels": 2
+    }
+  ],
+  "command": "python -m claimtrace validate --sample",
+  "code_commit": {
+    "commit": "595ee80550289080eae38cf796fd74f772d535b5",
+    "dirty": true,
+    "paths_checked": [
+      "claimtrace",
+      "requirements.txt"
+    ]
+  },
+  "created": "2026-12-09T05:57:59+00:00"
+}

@@ -119,6 +119,44 @@ TRAIN_EPOCHS = 3
 TRAIN_WARMUP_RATIO = 0.1
 MAX_SEQ_LENGTH = 256
 
+# T2 source: prior-art-bench-v1 (docs/eval_protocol.md). Every download uses the pinned revision.
+PAB_NAME = "prior-art-bench-v1"
+PAB_REPO = "patentmechanics/prior-art-bench-v1"
+PAB_REVISION = "856ada40cd3db8b32ce35a5f9900d79d6b12f6ca"
+PAB_LICENCE = "CC BY 4.0"
+PAB_LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/"
+PAB_DATA_DIR = ROOT / "data" / "eval" / PAB_NAME / PAB_REVISION[:8]
+PAB_RESULTS = RESULTS_ROOT / "pab_b60"  # not a CORPORA entry until the T2 build adds the corpus
+PAB_MANIFEST = PAB_RESULTS / "dataset_manifest.json"
+# A manifest's code_commit is "dirty" if these paths differ from the commit. Results files are left out,
+# so regenerating a committed manifest can still record a clean commit.
+CODE_PATHS = ("claimtrace", "requirements.txt")
+PAB_VALIDATION_FILES = {  # table name -> file in the dataset repo
+    "queries": "queries/queries.parquet",
+    "qrels": "qrels/qrels.parquet",
+    "cpc_members": "cpc-members/cpc_members.parquet",
+}
+
+# T2 queries, in the order the protocol applies the rules.
+T2_SOURCE = "us_oa"
+T2_CPC_PREFIX = "B60"
+T2_CLAIM = 1
+FIRST_ACTION_CODES = {"oa_X": "X", "oa_Y": "Y"}  # category tokens; oa_later_* are later actions
+
+# T2 validation: a seeded list of 20 queries, checked 10 at a time.
+VALIDATION_DIR = PAB_RESULTS / "validation"
+VALIDATION_QUERIES = VALIDATION_DIR / "queries.json"
+VALIDATION_RESULT = PAB_RESULTS / "validation.json"  # the path the protocol names
+VALIDATION_WORKSHEETS = {1: "worksheet.csv", 2: "worksheet_round2.csv"}  # file names in VALIDATION_DIR
+VALIDATION_EXTRA_REFS = "extra_refs.csv"
+VALIDATION_LIST_SIZE = 20
+VALIDATION_ROUND_SIZE = 10
+VALIDATION_MIN_PRECISION = 0.90
+VALIDATION_MIN_RECALL = 0.80
+VALIDATION_BORDER = 0.05  # after round 1, a value this close to its threshold (bounds included) means 10 more
+VALIDATION_MIN_AGREEMENT = 0.75  # below it, nDCG@10 and the grade slice are flagged; T2 still runs
+WILSON_Z = 1.96
+
 # Error cases (results/error_cases.md): raw content, notes are written in the README.
 ERROR_MISSES = 3  # largest hybrid-ft target ranks
 ERROR_REGRESSIONS = 2  # largest dense-ft rank increases over dense-base
