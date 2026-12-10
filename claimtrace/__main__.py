@@ -32,7 +32,8 @@ def parse_args() -> argparse.Namespace:
     v = sub.add_parser("validate", help=about, description=about)
     step = v.add_mutually_exclusive_group()
     step.add_argument("--fetch", action="store_true",
-                      help="download the validation files at the pinned revision and write or verify the manifest")
+                      help="download the validation files at the pinned revision and write or verify the manifest; "
+                           "a manifest of uncommitted code is replaced once the code is committed")
     step.add_argument("--sample", action="store_true",
                       help="draw the seeded list of 20 queries and write the round-1 worksheet")
     s = sub.add_parser("search", parents=[corpus],

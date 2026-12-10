@@ -1,7 +1,16 @@
+import json
+import shutil
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
 
 from claimtrace import config, pab
 from claimtrace import validation as v
+from claimtrace.index import sha256_file
 
 OA = {"oa_type": "Non-Final Rejection", "oa_date": "2021-06-01", "on_pto892": "yes"}
 X = {"applied_claim1": "yes", "basis": "102", "alone": "yes"}
@@ -190,3 +199,73 @@ def test_sample_is_seeded_and_ignores_input_order():
     sample = pab.sample_validation(ids)
     assert len(set(sample)) == config.VALIDATION_LIST_SIZE and set(sample) <= set(ids)
     assert pab.sample_validation(ids[::-1]) == sample
+
+
+EARLIER = "2026-12-09"
+
+
+@pytest.fixture
+def hub(tmp_path, monkeypatch):
+    """One validation file served by a fake Hub; the fake git reports state.commit and state.dirty."""
+    source = tmp_path / "hub.parquet"
+    pq.write_table(pa.table({"a": [1, 2, 3]}), source)
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.setattr(config, "PAB_DATA_DIR", tmp_path / "data")
+    monkeypatch.setattr(config, "PAB_MANIFEST", tmp_path / "results" / "dataset_manifest.json")
+    monkeypatch.setattr(config, "PAB_VALIDATION_FILES", {"table": "table/table.parquet"})
+    info = SimpleNamespace(path="table/table.parquet", size=source.stat().st_size,
+                           lfs=SimpleNamespace(sha256=sha256_file(source)))
+    monkeypatch.setattr(pab, "HfApi", lambda: SimpleNamespace(get_paths_info=lambda *a, **k: [info]))
+    state = SimpleNamespace(downloads=0, commit="old", dirty=True, path=tmp_path / "data" / info.path)
+
+    def download(repo, repo_file, local_dir, **kwargs):
+        path = Path(local_dir) / repo_file
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(source, path)
+            state.downloads += 1
+        return str(path)
+
+    monkeypatch.setattr(pab, "hf_hub_download", download)
+    monkeypatch.setattr(pab, "git", lambda *args: state.commit if args[0] == "rev-parse"
+                        else "M claimtrace/pab.py" if state.dirty else "")
+    return state
+
+
+def fetch(hub, commit: str, dirty: bool) -> dict:
+    hub.commit, hub.dirty = commit, dirty
+    pab.fetch_validation_files()
+    return json.loads(config.PAB_MANIFEST.read_text())
+
+
+def first_fetch(hub, dirty: bool = True) -> dict:
+    """The first manifest, dated as if it was written on an earlier day."""
+    manifest = fetch(hub, "old", dirty)
+    manifest["sources"][0]["downloaded"] = EARLIER
+    pab.write_json(config.PAB_MANIFEST, manifest)
+    return manifest
+
+
+def test_fetch_replaces_a_dirty_record_and_keeps_the_date_when_nothing_is_downloaded(hub, capsys):
+    old = first_fetch(hub)
+    new = fetch(hub, "new", dirty=False)
+    assert hub.downloads == 1 and new["files"] == old["files"]
+    assert new["sources"][0]["downloaded"] == EARLIER
+    assert new["code_commit"] == {"commit": "new", "dirty": False, "paths_checked": list(config.CODE_PATHS)}
+    assert "commit old (dirty: true) -> new (dirty: false)" in capsys.readouterr().out
+
+
+def test_fetch_uses_today_when_a_file_is_downloaded(hub):
+    old = first_fetch(hub)
+    hub.path.unlink()
+    new = fetch(hub, "new", dirty=False)
+    assert hub.downloads == 2 and new["files"] == old["files"]
+    assert new["sources"][0]["downloaded"] == datetime.now(timezone.utc).date().isoformat()
+
+
+@pytest.mark.parametrize("was_dirty, now_dirty", [(False, False), (False, True), (True, True)])
+def test_fetch_only_checks_files_unless_a_dirty_record_meets_committed_code(hub, was_dirty, now_dirty):
+    first_fetch(hub, dirty=was_dirty)
+    before = config.PAB_MANIFEST.read_bytes()
+    fetch(hub, "new", dirty=now_dirty)
+    assert config.PAB_MANIFEST.read_bytes() == before

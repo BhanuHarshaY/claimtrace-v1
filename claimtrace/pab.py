@@ -36,7 +36,45 @@ def provenance() -> dict:
 
 
 def fetch_validation_files() -> None:
-    """Download at the pinned revision. Write the manifest once; after that, only verify against it."""
+    """Download at the pinned revision and write the manifest. Replace it only if it records uncommitted code."""
+    old = json.loads(config.PAB_MANIFEST.read_text()) if config.PAB_MANIFEST.exists() else None
+    # Checked before any download: if every file is already on disk with the recorded sha256,
+    # nothing is downloaded and the bytes are the ones fetched on the recorded date.
+    kept = old is not None and all(on_disk(entry) for entry in old["files"].values())
+    files = download_files()
+    record = provenance()
+    today = datetime.now(timezone.utc).date().isoformat()
+    downloaded = old["sources"][0]["downloaded"] if kept else today
+    if old is not None:
+        verify_files()
+        was, now = old["code_commit"], record["code_commit"]
+        if not was["dirty"]:
+            print(f"{config.PAB_MANIFEST} exists and the files match it; nothing written")
+            return
+        if now["dirty"]:
+            print(f"{config.PAB_MANIFEST} records uncommitted code and the code is still uncommitted; "
+                  f"commit {' and '.join(config.CODE_PATHS)}, then run --fetch again; nothing written")
+            return
+        print(f"replacing {config.PAB_MANIFEST}: commit {was['commit'][:7]} (dirty: true) "
+              f"-> {now['commit'][:7]} (dirty: false); downloaded {downloaded}")
+    write_json(config.PAB_MANIFEST, {
+        "dataset": config.PAB_NAME,
+        "sources": [{"name": config.PAB_NAME, "url": f"https://huggingface.co/datasets/{config.PAB_REPO}",
+                     "revision": config.PAB_REVISION, "licence": config.PAB_LICENCE,
+                     "licence_url": config.PAB_LICENCE_URL, "downloaded": downloaded}],
+        "verified": "each file's sha256 and size equal the Hub's LFS metadata at the pinned revision",
+        "files": files,
+        **record,
+    })
+
+
+def on_disk(entry: dict) -> bool:
+    path = config.ROOT / entry["path"]
+    return path.is_file() and sha256_file(path) == entry["sha256"]
+
+
+def download_files() -> dict:
+    """Each validation file at the pinned revision, checked against the Hub's LFS sha256 and size."""
     remote = config.PAB_VALIDATION_FILES
     hub = {f.path: f for f in HfApi().get_paths_info(config.PAB_REPO, list(remote.values()),
                                                      repo_type="dataset", revision=config.PAB_REVISION)}
@@ -51,20 +89,7 @@ def fetch_validation_files() -> None:
         files[name] = {"path": path.relative_to(config.ROOT).as_posix(), "repo_file": repo_file,
                        "bytes": size, "sha256": sha, "rows": pq.ParquetFile(path).metadata.num_rows}
         print(f"{repo_file}: {size / 2**20:.1f} MiB, {files[name]['rows']} rows, sha256 {sha[:12]}")
-    if config.PAB_MANIFEST.exists():
-        verify_files()
-        print(f"{config.PAB_MANIFEST} exists and the files match it; nothing written")
-        return
-    write_json(config.PAB_MANIFEST, {
-        "dataset": config.PAB_NAME,
-        "sources": [{"name": config.PAB_NAME, "url": f"https://huggingface.co/datasets/{config.PAB_REPO}",
-                     "revision": config.PAB_REVISION, "licence": config.PAB_LICENCE,
-                     "licence_url": config.PAB_LICENCE_URL,
-                     "downloaded": datetime.now(timezone.utc).date().isoformat()}],
-        "verified": "each file's sha256 and size equal the Hub's LFS metadata at the pinned revision",
-        "files": files,
-        **provenance(),
-    })
+    return files
 
 
 def verify_files() -> dict[str, Path]:
