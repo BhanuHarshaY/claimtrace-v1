@@ -36,8 +36,12 @@
   },
   "command": "python -m claimtrace validate --fetch",
   "code_commit": {
-    "commit": "595ee80550289080eae38cf796fd74f772d535b5",
-    "dirty": true
+    "commit": "9918a828f5f75ace6e16e71445dcbd6cd4c99fe7",
+    "dirty": false,
+    "paths_checked": [
+      "claimtrace",
+      "requirements.txt"
+    ]
   },
-  "created": "2026-12-09T05:46:48+00:00"
+  "created": "2026-12-10T19:31:44+00:00"
 }
