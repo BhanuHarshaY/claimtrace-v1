@@ -151,6 +151,15 @@ class Index:
         return index
 
 
+def index_identity(corpus: str, name: str) -> dict:
+    """The manifest fields that identify an index, for results files: model, data hash, settings, size."""
+    folder = config.index_dir(corpus, name)
+    if not (folder / "manifest.json").exists():
+        raise SystemExit(f"no index at {folder}; run build --corpus {corpus} first")
+    manifest = json.loads((folder / "manifest.json").read_text())
+    return {key: manifest[key] for key in ("model", "data_hash", "settings", "passages_total")}
+
+
 def build_index(corpus: str, name: str = config.INDEX_NAME, model_name: str = config.MODEL_ID) -> None:
     """`model_name` is the pinned Hub id or a local model folder inside the repo."""
     start = time.perf_counter()

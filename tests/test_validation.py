@@ -8,7 +8,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from claimtrace import config, pab
+from claimtrace import config, manifest, pab
 from claimtrace import validation as v
 from claimtrace.index import sha256_file
 
@@ -227,7 +227,7 @@ def hub(tmp_path, monkeypatch):
         return str(path)
 
     monkeypatch.setattr(pab, "hf_hub_download", download)
-    monkeypatch.setattr(pab, "git", lambda *args: state.commit if args[0] == "rev-parse"
+    monkeypatch.setattr(manifest, "git", lambda *args: state.commit if args[0] == "rev-parse"
                         else "M claimtrace/pab.py" if state.dirty else "")
     return state
 
@@ -240,10 +240,10 @@ def fetch(hub, commit: str, dirty: bool) -> dict:
 
 def first_fetch(hub, dirty: bool = True) -> dict:
     """The first manifest, dated as if it was written on an earlier day."""
-    manifest = fetch(hub, "old", dirty)
-    manifest["sources"][0]["downloaded"] = EARLIER
-    pab.write_json(config.PAB_MANIFEST, manifest)
-    return manifest
+    record = fetch(hub, "old", dirty)
+    record["sources"][0]["downloaded"] = EARLIER
+    manifest.write_json(config.PAB_MANIFEST, record)
+    return record
 
 
 def test_fetch_replaces_a_dirty_record_and_keeps_the_date_when_nothing_is_downloaded(hub, capsys):

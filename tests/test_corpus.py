@@ -19,7 +19,7 @@ def test_unknown_corpus_raises():
             helper("nope")
 
 
-@pytest.mark.parametrize("cmd", ["build", "bench", "eval", "errors"])
+@pytest.mark.parametrize("cmd", ["build", "bench", "eval", "errors", "t1"])
 def test_cli_corpus_default_and_rejects_unknown(monkeypatch, cmd):
     monkeypatch.setattr(sys, "argv", ["claimtrace", cmd])
     assert parse_args().corpus == config.DEFAULT_CORPUS

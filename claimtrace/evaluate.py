@@ -59,9 +59,10 @@ def make_queries(index: Index, test_docs: list[str], same_cpc_min_patents: int) 
     return queries
 
 
-def target_rank(index: Index, query: dict, vector, rank: str, filters: Filters) -> int | None:
+def target_rank(index: Index, query: dict, vector, rank: str, filters: Filters,
+                exclude_passages: list[int] | None = None) -> int | None:
     results = search_encoded(index, query["text"], vector, filters, rank, len(index.patents),
-                             config.EVAL_KINDS)
+                             config.EVAL_KINDS, exclude_passages=exclude_passages)
     return next((r.rank for r in results if r.doc_number == query["doc_number"]), None)
 
 
@@ -79,13 +80,13 @@ def run_system(index: Index, rank: str, queries: list[dict]) -> list[dict]:
     return rows
 
 
-def metrics(ranks: list[int | None]) -> dict:
+def metrics(ranks: list[int | None], ks: tuple[int, ...] = config.HIT_KS) -> dict:
     """A missing rank (target never scored) counts as a miss."""
     if not ranks:
         return {"n": 0}
     r = np.array([np.inf if x is None else x for x in ranks], dtype=float)
     out = {"n": len(r)}
-    for k in config.HIT_KS:
+    for k in ks:
         out[f"hit@{k}"] = round(float(np.mean(r <= k)), 4)
     out[f"mrr@{config.MRR_K}"] = round(float(np.mean(np.where(r <= config.MRR_K, 1 / r, 0))), 4)
     return out
@@ -119,12 +120,27 @@ def paired_bootstrap(new: list[dict], old: list[dict], key: str, rows: list[int]
     rng = np.random.default_rng(config.SEED)
     means = diff[rng.integers(0, len(diff), (config.BOOTSTRAP_RESAMPLES, len(diff)))].mean(axis=1)
     low, high = np.percentile(means, [2.5, 97.5])
-    worst = len(new) + 1  # stand-in rank for a target that was never scored
-    a = np.array([new[i][key] or worst for i in rows])
-    b = np.array([old[i][key] or worst for i in rows])
+    # A target that was never scored ranks below every scored target; two unscored targets tie.
+    a = np.array([np.inf if new[i][key] is None else new[i][key] for i in rows])
+    b = np.array([np.inf if old[i][key] is None else old[i][key] for i in rows])
     return {"n": len(rows), "delta_mrr@10": round(float(diff.mean()), 4),
             "ci95": [round(float(low), 4), round(float(high), 4)],
             "wins": int((a < b).sum()), "losses": int((a > b).sum()), "ties": int((a == b).sum())}
+
+
+def compare_tier(runs: dict, rows: list[int]) -> list[dict]:
+    """The protocol's four comparisons on MRR@10 over the given query rows."""
+    out = []
+    for system, baseline in config.TIER_COMPARISONS:
+        assert [r["doc_number"] for r in runs[system]] == [r["doc_number"] for r in runs[baseline]]
+        if not rows:  # an empty slice is reported with its n only
+            out.append({"system": system, "baseline": baseline, "n": 0})
+            continue
+        c = paired_bootstrap(runs[system], runs[baseline], "rank", rows)
+        if c["n"] < config.MIN_CI_QUERIES:
+            c["ci95"] = None  # the protocol reports a small slice without an interval
+        out.append({"system": system, "baseline": baseline, **c})
+    return out
 
 
 def compare(runs: dict) -> list[dict]:
@@ -140,34 +156,58 @@ def compare(runs: dict) -> list[dict]:
     return out
 
 
+def own_rows(index: Index, doc: str, kinds: list[str]) -> np.ndarray:
+    """Passage rows of one patent with the given kinds, in passage order."""
+    own = np.flatnonzero(index.passage_patent == index.by_doc[doc])
+    return own[np.isin(index.kinds[own], kinds)]
+
+
+def passage_shares(index: Index, query: str, rows: np.ndarray) -> list[float]:
+    """Per passage row: the share of the query's BM25 tokens found in that passage."""
+    q_tokens = set(tokenize([query], index.lang)[0])
+    return [len(q_tokens & set(t)) / max(len(q_tokens), 1)
+            for t in tokenize([index.texts[i] for i in rows], index.lang)]
+
+
+def overlap_shares(index: Index, queries: list[dict]) -> list[float]:
+    """Per query: the best share of its BM25 tokens found in one own abstract or description passage."""
+    return [max(passage_shares(index, q["text"], own_rows(index, q["doc_number"], config.EVAL_KINDS)))
+            for q in queries]
+
+
 def overlap_stats(index: Index, queries: list[dict]) -> dict:
-    """Descriptive only: per query, the best share of its BM25 tokens found in one own passage."""
-    shares = []
-    for q in queries:
-        own = np.flatnonzero(index.passage_patent == index.by_doc[q["doc_number"]])
-        texts = [index.texts[i] for i in own if index.kinds[i] in config.EVAL_KINDS]
-        q_tokens = set(tokenize([q["text"]], index.lang)[0])
-        shares.append(max(len(q_tokens & set(t)) / max(len(q_tokens), 1)
-                          for t in tokenize(texts, index.lang)))
-    s = np.array(shares)
+    """Descriptive only: the distribution of overlap_shares."""
+    s = np.array(overlap_shares(index, queries))
     return {"n": len(s), "median": round(float(np.median(s)), 4),
             "p10": round(float(np.percentile(s, 10)), 4),
             f"at_or_above_{config.OVERLAP_HIGH}": int((s >= config.OVERLAP_HIGH).sum())}
 
 
+def md_table(header: list[str], rows: list[list]) -> list[str]:
+    return (["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+            + ["| " + " | ".join(str(cell) for cell in row) + " |" for row in rows])
+
+
+def metric_cells(m: dict, keys: list[str]) -> list[str]:
+    return [f"{m[key]:.3f}" if m["n"] else "n/a" for key in keys]
+
+
+def comparison_cells(c: dict, delta: str = "delta_mrr@10") -> list[str]:
+    """Delta, 95% CI (or "none" when the slice is too small for one), wins / losses / ties."""
+    if not c["n"]:
+        return ["n/a", "none", "n/a"]
+    ci = "none" if c["ci95"] is None else f"[{c['ci95'][0]:+.3f}, {c['ci95'][1]:+.3f}]"
+    return [f"{c[delta]:+.3f}", ci, f"{c['wins']} / {c['losses']} / {c['ties']}"]
+
+
 def tables(systems: dict, comparisons: list[dict]) -> str:
-    lines = ["| system | slice | n | Hit@1 | Hit@10 | Hit@30 | MRR@10 |", "|---|---|---|---|---|---|---|"]
-    for system, slices in systems.items():
-        for name, m in slices.items():
-            cells = [f"{m[key]:.3f}" if m["n"] else "n/a" for key in ("hit@1", "hit@10", "hit@30", "mrr@10")]
-            lines.append(f"| {system} | {name} | {m['n']} | " + " | ".join(cells) + " |")
-    lines += ["", "| system | baseline | slice | n | ΔMRR@10 | 95% CI | wins / losses / ties |",
-              "|---|---|---|---|---|---|---|"]
-    for c in comparisons:
-        low, high = c["ci95"]
-        lines.append(f"| {c['system']} | {c['baseline']} | {c['slice']} | {c['n']} "
-                     f"| {c['delta_mrr@10']:+.3f} | [{low:+.3f}, {high:+.3f}] "
-                     f"| {c['wins']} / {c['losses']} / {c['ties']} |")
+    keys = ["hit@1", "hit@10", "hit@30", "mrr@10"]
+    lines = md_table(["system", "slice", "n", "Hit@1", "Hit@10", "Hit@30", "MRR@10"],
+                     [[system, name, m["n"], *metric_cells(m, keys)]
+                      for system, slices in systems.items() for name, m in slices.items()])
+    lines += [""] + md_table(["system", "baseline", "slice", "n", "ΔMRR@10", "95% CI", "wins / losses / ties"],
+                             [[c["system"], c["baseline"], c["slice"], c["n"], *comparison_cells(c)]
+                              for c in comparisons])
     return "\n".join(lines) + "\n"
 
 

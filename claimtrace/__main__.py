@@ -1,4 +1,4 @@
-"""CLI: python -m claimtrace build | search | bench | eval | errors | validate."""
+"""CLI: python -m claimtrace build | search | bench | eval | errors | t1 | validate."""
 import argparse
 import json
 import time
@@ -12,6 +12,7 @@ from claimtrace.index import Index, build_index
 from claimtrace.pab import fetch_validation_files
 from claimtrace.validation import prepare, run_validate
 from claimtrace.search import Filters, patent_mask, search
+from claimtrace.t1 import run_t1
 
 
 def parse_args() -> argparse.Namespace:
@@ -27,6 +28,8 @@ def parse_args() -> argparse.Namespace:
     e.add_argument("--check", action="store_true",
                    help="re-run from cached models and indexes, compare with the stored eval.json, write nothing")
     sub.add_parser("errors", parents=[corpus], help="write results/<corpus>/error_cases.md from the eval runs")
+    sub.add_parser("t1", parents=[corpus], help="T1 stress tests (word-overlap quartiles, masked evidence) on the "
+                                                "eval test queries; writes results/<corpus>/t1/ once, from committed code")
     about = ("T2 label validation against Patent Center; never builds anything. Without a flag: score the "
              "filled worksheets, write results/pab_b60/validation.json, print PASS, FAIL or CHECK 10 MORE")
     v = sub.add_parser("validate", help=about, description=about)
@@ -102,6 +105,8 @@ def main() -> None:
         run_eval(args.corpus)
     elif args.cmd == "errors":
         write_error_cases(args.corpus)
+    elif args.cmd == "t1":
+        run_t1(args.corpus)
     elif args.cmd == "validate" and args.fetch:
         fetch_validation_files()
     elif args.cmd == "validate" and args.sample:

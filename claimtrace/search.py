@@ -116,14 +116,19 @@ def search(index: Index, query: str, filters: Filters | None = None, rank: str =
 
 def search_encoded(index: Index, query: str, q: np.ndarray | None, filters: Filters | None = None,
                    rank: str = "hybrid", k: int = config.DEFAULT_K, kinds: list[str] | None = None,
-                   exclude_doc: str | None = None) -> list[Result]:
-    """Search with the query vector already computed, so encoding can be timed apart."""
+                   exclude_doc: str | None = None, exclude_passages: list[int] | None = None) -> list[Result]:
+    """Search with the query vector already computed, so encoding can be timed apart.
+
+    `exclude_passages` (passage rows) hides passages from scoring only; BM25 statistics stay those of the index.
+    """
     allowed = patent_mask(index.patents, filters or Filters())
     if exclude_doc is not None:
         allowed[index.by_doc[exclude_doc]] = False
     passage_ok = allowed[index.passage_patent]
     if kinds:
         passage_ok &= np.isin(index.kinds, kinds)
+    if exclude_passages:
+        passage_ok[exclude_passages] = False
     rows = np.flatnonzero(passage_ok)
     if rows.size == 0:
         return []

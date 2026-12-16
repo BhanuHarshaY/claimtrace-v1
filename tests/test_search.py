@@ -1,24 +1,13 @@
-import zlib
 from datetime import date
 
 import bm25s
 import numpy as np
 import pytest
+from fakes import FakeEncoder
 
 from claimtrace.data import Patent, parse_claims
 from claimtrace.index import Index, build_passages, encode, tokenize
-from claimtrace.search import Filters, passes, search
-
-
-class FakeEncoder:
-    """Hashed bag of words, so tests never load the real model."""
-
-    def encode(self, texts, **_):
-        out = np.zeros((len(texts), 32), dtype=np.float32)
-        for i, text in enumerate(texts):
-            for word in text.lower().split():
-                out[i, zlib.crc32(word.encode()) % 32] += 1
-        return out + 1e-6
+from claimtrace.search import Filters, passes, search, search_encoded
 
 
 def make_patent(doc, title, abstract, cpc, day, claim):
@@ -68,3 +57,15 @@ def test_exclude_doc(index, rank):
     model = None if rank == "bm25" else FakeEncoder()
     results = search(index, "tire tread groove", Filters(), rank, k=10, exclude_doc="1", model=model)
     assert results and "1" not in {r.doc_number for r in results}
+
+
+@pytest.mark.parametrize("rank", ["hybrid", "dense", "bm25"])
+def test_excluded_passages_are_never_scored(index, rank):
+    query = "tire tread groove rubber"
+    q = None if rank == "bm25" else encode(FakeEncoder(), [query])[0]
+    own = [int(i) for i in np.flatnonzero(index.passage_patent == index.by_doc["1"])]
+    partly = search_encoded(index, query, q, Filters(), rank, k=10, exclude_passages=own[:1])
+    [hit] = [r for r in partly if r.doc_number == "1"]  # still found through its other passages
+    assert hit.evidence_ref != index.refs[own[0]]
+    hidden = search_encoded(index, query, q, Filters(), rank, k=10, exclude_passages=own)
+    assert "1" not in {r.doc_number for r in hidden}

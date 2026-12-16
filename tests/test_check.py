@@ -1,4 +1,7 @@
-from claimtrace.evaluate import compare_metrics, rank_changes
+import pytest
+
+from claimtrace import config
+from claimtrace.evaluate import compare_metrics, compare_tier, paired_bootstrap, rank_changes
 
 
 def slices(mrr=0.9, hit=0.98, n=135, miss_n=0):
@@ -40,3 +43,18 @@ def test_rank_changes_counts_queries_not_metrics():
     new = {"bm25": [{"doc_number": "a", "rank": 2}, {"doc_number": "b", "rank": 1},
                     {"doc_number": "c", "rank": None}]}
     assert rank_changes(stored, new) == {"bm25": 2}
+
+
+def test_unscored_target_ranks_below_every_scored_one():
+    new = [{"doc_number": "a", "rank": 200}, {"doc_number": "b", "rank": None}]
+    old = [{"doc_number": "a", "rank": None}, {"doc_number": "b", "rank": None}]
+    c = paired_bootstrap(new, old, "rank", [0, 1])
+    assert (c["wins"], c["losses"], c["ties"]) == (1, 0, 1)
+
+
+@pytest.mark.parametrize("n, has_interval", [(config.MIN_CI_QUERIES - 1, False), (config.MIN_CI_QUERIES, True)])
+def test_small_slices_get_no_interval(n, has_interval):
+    runs = {system: [{"doc_number": str(i), "rank": 1 + i % 3} for i in range(n)] for system in config.EVAL_SYSTEMS}
+    comparisons = compare_tier(runs, list(range(n)))
+    assert [(c["system"], c["baseline"]) for c in comparisons] == config.TIER_COMPARISONS
+    assert all((c["ci95"] is not None) == has_interval and c["n"] == n for c in comparisons)

@@ -111,6 +111,19 @@ CHECK_TOLERANCE = 0.005
 CHECK_METRICS = ("mrr@10", "hit@10")
 CHECK_SLICES = ("overall", "same_cpc", "bm25_miss")  # an empty slice is compared on n only
 
+# Tiers after T0 (docs/eval_protocol.md). Each tier's settings are fixed here before its first run.
+# The four comparisons of every tier; T0 keeps COMPARISONS, so eval.json does not change.
+TIER_COMPARISONS = [("dense-ft", "dense-base"), ("hybrid-ft", "hybrid-base"),
+                    ("hybrid-base", "bm25"), ("hybrid-base", "dense-base")]
+MIN_CI_QUERIES = 30  # a slice with fewer queries is reported with n and metrics, without an interval
+
+# T1 stress tests on the T0 split and queries. Results in results/<corpus>/t1/.
+T1_DIR = "t1"
+T1A_PERCENTILES = (25, 50, 75)  # quartile boundaries of the test-query overlaps, NumPy default method
+T1B_MIN_PARAGRAPHS = 4  # masking removes 3, so at least one description paragraph remains
+T1B_MASKED_PARAGRAPHS = 3
+T1B_HIT_KS = (1, 10, 30, 100)
+
 # Part 3 training. Fixed before any fine-tuned test-set run.
 FT_INDEX_NAME = "ft"
 TRAIN_BATCH_SIZE = 16

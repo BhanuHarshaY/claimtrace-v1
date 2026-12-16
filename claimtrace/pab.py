@@ -1,9 +1,6 @@
 """prior-art-bench-v1: pinned download, file checks, T2 queries and the validation sample."""
 import json
 import random
-import re
-import subprocess
-import sys
 from collections import defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -14,25 +11,12 @@ from huggingface_hub import HfApi, hf_hub_download
 from claimtrace import config
 from claimtrace.data import CANCELLED
 from claimtrace.index import sha256_file
+from claimtrace.manifest import provenance, write_json
 
 QUERY_COLUMNS = ["query_id", "source", "split", "family_id", "publication_number", "app_number",
                  "priority_date", "cpc_printed", "cpc_current", "claims"]
 QREL_COLUMNS = ["query_id", "family_id", "category", "rel_claims", "keep", "date_ok",
                 "family_earliest_publication_date"]
-
-
-def git(*args: str) -> str:
-    return subprocess.run(["git", *args], cwd=config.ROOT, capture_output=True, text=True,
-                          check=True).stdout.strip()
-
-
-def provenance() -> dict:
-    """Command, code commit and time, for every file this module writes to results/."""
-    dirty = bool(git("status", "--porcelain", "--", *config.CODE_PATHS))
-    return {"command": " ".join(["python -m claimtrace", *sys.argv[1:]]),
-            "code_commit": {"commit": git("rev-parse", "HEAD"), "dirty": dirty,
-                            "paths_checked": list(config.CODE_PATHS)},
-            "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
 
 def fetch_validation_files() -> None:
@@ -106,12 +90,6 @@ def verify_files() -> dict[str, Path]:
             raise SystemExit(f"{path} differs from the sha256 in {config.PAB_MANIFEST}")
         paths[name] = path
     return paths
-
-
-def write_json(path: Path, data: dict | list) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, default=str) + "\n")
-    print(f"wrote {path.relative_to(config.ROOT)}")
 
 
 def read_table(path: Path, columns: list[str], filters: list | None = None) -> list[dict]:

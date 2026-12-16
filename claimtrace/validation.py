@@ -10,7 +10,8 @@ from pathlib import Path
 
 from claimtrace import config
 from claimtrace.index import sha256_file
-from claimtrace.pab import provenance, to_date, validation_sample, write_json
+from claimtrace.manifest import provenance, write_json
+from claimtrace.pab import to_date, validation_sample
 
 PREFILLED = ["round", "rank", "query_id", "app_number", "publication_number", "priority_date",
              "label_family_id", "label_category", "family_members"]

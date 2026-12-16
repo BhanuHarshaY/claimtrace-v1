@@ -430,6 +430,18 @@ The Thinkstruct homepage (www.thinkstruct.com, read 2026-12-04) states "98 perce
 
 1. 2026-12-09. T2 query count, measured when the validation sample was drawn (`results/pab_b60/validation/queries.json`): 192 queries and 380 claim-1 labels, against the estimated 197 and 387. The estimate split `rel_claims` on commas only, but the field also separates claim lists with `|`; it also did not apply query rule 3. No rule changed. `rel_claims` uses an undocumented `|` separator; it is read as a list separator, and claim 1 is in the first part for all 380 claim-1 labels, so either reading gives the same label set.
 2. 2026-12-09. The manifest's dirty flag checks the paths that produce data (`claimtrace/`, `requirements.txt`), listed in the manifest as `paths_checked`, not the whole working tree. A whole-tree check marks the record dirty whenever the manifest itself is being regenerated.
+3. 2026-12-16. T1 readings, fixed before any T1 result. No predeclared rule changed.
+   - Counts measured before the run match the estimates: 135 queries, quartiles of 34, 34, 33 and 34 queries, and 103 T1b queries. T1b leaves out 25 targets with no description and 7 with 1 to 3 paragraphs. All 103 targets have an abstract passage.
+   - Q1 holds overlaps at or below the 25th percentile, Q2 above it and at or below the 50th, Q3 above the 50th and at or below the 75th, and Q4 above the 75th.
+   - T1a reads the stored T0 ranks. `t1.json` records their sha256, and the base and ft index identity from the index manifests.
+   - The overlap that picks the masked paragraphs is the T1a measure applied to one paragraph: the share of the query's BM25 tokens found in it.
+   - Masked passages are hidden at scoring time, the way T0 hides claim passages. BM25 term statistics stay those of the full index, so masked passages still count toward document frequencies. The effect is small: 4 of 32,272 indexed passages per query.
+   - The best overlap before masking is the T1a overlap. After masking, it is the highest share among the target's remaining description paragraphs.
+   - The four comparisons are those of "Rules for every tier" (`TIER_COMPARISONS`). T0 keeps its two, so `eval.json` does not change.
+   - An empty slice is reported with n = 0 and no comparison values.
+   - Code fix found while writing T1: the wins, losses and ties count put an unscored target at rank "number of queries + 1", which can be better than a real rank. An unscored target now ranks below every scored target, and two unscored targets tie. No stored T0 result changes: no T0 run has an unscored target, and the T0 comparisons recomputed from the stored runs equal `eval.json`.
+   - I ran T1b development once on the train-split queries (373 of 505 eligible). It wrote nothing.
+   - Results go to `results/vehicles_en/t1/`: `t1.json`, `metrics.md`, `queries.jsonl` and `runs/`.
 
 ## Attribution
 
