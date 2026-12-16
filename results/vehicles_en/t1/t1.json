@@ -1,0 +1,592 @@
+{
+  "counts": {
+    "queries": 135,
+    "t1b_queries": 103,
+    "t1b_left_out_no_description": 25,
+    "t1b_left_out_too_few_paragraphs": 7
+  },
+  "t1a": {
+    "boundaries": [
+      0.5872,
+      0.7778,
+      0.9434
+    ],
+    "quartiles": {
+      "Q1": {
+        "systems": {
+          "bm25": {
+            "n": 34,
+            "hit@1": 0.7647,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 0.8578
+          },
+          "dense-base": {
+            "n": 34,
+            "hit@1": 0.5,
+            "hit@10": 0.8235,
+            "hit@30": 0.8824,
+            "mrr@10": 0.5901
+          },
+          "hybrid-base": {
+            "n": 34,
+            "hit@1": 0.7059,
+            "hit@10": 0.9118,
+            "hit@30": 1.0,
+            "mrr@10": 0.762
+          },
+          "dense-ft": {
+            "n": 34,
+            "hit@1": 0.7941,
+            "hit@10": 0.9412,
+            "hit@30": 0.9706,
+            "mrr@10": 0.8529
+          },
+          "hybrid-ft": {
+            "n": 34,
+            "hit@1": 0.7647,
+            "hit@10": 0.9706,
+            "hit@30": 1.0,
+            "mrr@10": 0.8522
+          }
+        },
+        "comparisons": [
+          {
+            "system": "dense-ft",
+            "baseline": "dense-base",
+            "n": 34,
+            "delta_mrr@10": 0.2628,
+            "ci95": [
+              0.1298,
+              0.3975
+            ],
+            "wins": 15,
+            "losses": 2,
+            "ties": 17
+          },
+          {
+            "system": "hybrid-ft",
+            "baseline": "hybrid-base",
+            "n": 34,
+            "delta_mrr@10": 0.0902,
+            "ci95": [
+              -0.011,
+              0.1976
+            ],
+            "wins": 7,
+            "losses": 3,
+            "ties": 24
+          },
+          {
+            "system": "hybrid-base",
+            "baseline": "bm25",
+            "n": 34,
+            "delta_mrr@10": -0.0958,
+            "ci95": [
+              -0.212,
+              0.016
+            ],
+            "wins": 3,
+            "losses": 7,
+            "ties": 24
+          },
+          {
+            "system": "hybrid-base",
+            "baseline": "dense-base",
+            "n": 34,
+            "delta_mrr@10": 0.1719,
+            "ci95": [
+              0.0819,
+              0.274
+            ],
+            "wins": 16,
+            "losses": 0,
+            "ties": 18
+          }
+        ]
+      },
+      "Q2": {
+        "systems": {
+          "bm25": {
+            "n": 34,
+            "hit@1": 0.9412,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 0.9706
+          },
+          "dense-base": {
+            "n": 34,
+            "hit@1": 0.7647,
+            "hit@10": 0.9706,
+            "hit@30": 0.9706,
+            "mrr@10": 0.8505
+          },
+          "hybrid-base": {
+            "n": 34,
+            "hit@1": 0.9118,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 0.9444
+          },
+          "dense-ft": {
+            "n": 34,
+            "hit@1": 0.8529,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 0.9216
+          },
+          "hybrid-ft": {
+            "n": 34,
+            "hit@1": 0.9412,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 0.9706
+          }
+        },
+        "comparisons": [
+          {
+            "system": "dense-ft",
+            "baseline": "dense-base",
+            "n": 34,
+            "delta_mrr@10": 0.0711,
+            "ci95": [
+              -0.0025,
+              0.1544
+            ],
+            "wins": 6,
+            "losses": 1,
+            "ties": 27
+          },
+          {
+            "system": "hybrid-ft",
+            "baseline": "hybrid-base",
+            "n": 34,
+            "delta_mrr@10": 0.0261,
+            "ci95": [
+              0.0,
+              0.0784
+            ],
+            "wins": 1,
+            "losses": 0,
+            "ties": 33
+          },
+          {
+            "system": "hybrid-base",
+            "baseline": "bm25",
+            "n": 34,
+            "delta_mrr@10": -0.0261,
+            "ci95": [
+              -0.0784,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 1,
+            "ties": 33
+          },
+          {
+            "system": "hybrid-base",
+            "baseline": "dense-base",
+            "n": 34,
+            "delta_mrr@10": 0.094,
+            "ci95": [
+              0.0326,
+              0.1748
+            ],
+            "wins": 6,
+            "losses": 0,
+            "ties": 28
+          }
+        ]
+      },
+      "Q3": {
+        "systems": {
+          "bm25": {
+            "n": 33,
+            "hit@1": 0.9697,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 0.9848
+          },
+          "dense-base": {
+            "n": 33,
+            "hit@1": 0.7273,
+            "hit@10": 0.9697,
+            "hit@30": 1.0,
+            "mrr@10": 0.8283
+          },
+          "hybrid-base": {
+            "n": 33,
+            "hit@1": 0.8788,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 0.9303
+          },
+          "dense-ft": {
+            "n": 33,
+            "hit@1": 0.9697,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 0.9848
+          },
+          "hybrid-ft": {
+            "n": 33,
+            "hit@1": 0.9697,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 0.9848
+          }
+        },
+        "comparisons": [
+          {
+            "system": "dense-ft",
+            "baseline": "dense-base",
+            "n": 33,
+            "delta_mrr@10": 0.1566,
+            "ci95": [
+              0.0657,
+              0.2525
+            ],
+            "wins": 8,
+            "losses": 0,
+            "ties": 25
+          },
+          {
+            "system": "hybrid-ft",
+            "baseline": "hybrid-base",
+            "n": 33,
+            "delta_mrr@10": 0.0545,
+            "ci95": [
+              0.0,
+              0.1242
+            ],
+            "wins": 3,
+            "losses": 0,
+            "ties": 30
+          },
+          {
+            "system": "hybrid-base",
+            "baseline": "bm25",
+            "n": 33,
+            "delta_mrr@10": -0.0545,
+            "ci95": [
+              -0.1242,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 3,
+            "ties": 30
+          },
+          {
+            "system": "hybrid-base",
+            "baseline": "dense-base",
+            "n": 33,
+            "delta_mrr@10": 0.102,
+            "ci95": [
+              0.0353,
+              0.1727
+            ],
+            "wins": 7,
+            "losses": 0,
+            "ties": 26
+          }
+        ]
+      },
+      "Q4": {
+        "systems": {
+          "bm25": {
+            "n": 34,
+            "hit@1": 1.0,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 1.0
+          },
+          "dense-base": {
+            "n": 34,
+            "hit@1": 0.9118,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 0.9333
+          },
+          "hybrid-base": {
+            "n": 34,
+            "hit@1": 0.9706,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 0.9853
+          },
+          "dense-ft": {
+            "n": 34,
+            "hit@1": 1.0,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 1.0
+          },
+          "hybrid-ft": {
+            "n": 34,
+            "hit@1": 1.0,
+            "hit@10": 1.0,
+            "hit@30": 1.0,
+            "mrr@10": 1.0
+          }
+        },
+        "comparisons": [
+          {
+            "system": "dense-ft",
+            "baseline": "dense-base",
+            "n": 34,
+            "delta_mrr@10": 0.0667,
+            "ci95": [
+              0.0,
+              0.1569
+            ],
+            "wins": 3,
+            "losses": 0,
+            "ties": 31
+          },
+          {
+            "system": "hybrid-ft",
+            "baseline": "hybrid-base",
+            "n": 34,
+            "delta_mrr@10": 0.0147,
+            "ci95": [
+              0.0,
+              0.0441
+            ],
+            "wins": 1,
+            "losses": 0,
+            "ties": 33
+          },
+          {
+            "system": "hybrid-base",
+            "baseline": "bm25",
+            "n": 34,
+            "delta_mrr@10": -0.0147,
+            "ci95": [
+              -0.0441,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 1,
+            "ties": 33
+          },
+          {
+            "system": "hybrid-base",
+            "baseline": "dense-base",
+            "n": 34,
+            "delta_mrr@10": 0.052,
+            "ci95": [
+              0.0,
+              0.1225
+            ],
+            "wins": 3,
+            "losses": 0,
+            "ties": 31
+          }
+        ]
+      }
+    }
+  },
+  "t1b": {
+    "systems": {
+      "bm25": {
+        "n": 103,
+        "hit@1": 0.5146,
+        "hit@10": 0.9029,
+        "hit@30": 0.9223,
+        "hit@100": 0.9515,
+        "mrr@10": 0.6536
+      },
+      "dense-base": {
+        "n": 103,
+        "hit@1": 0.3883,
+        "hit@10": 0.8058,
+        "hit@30": 0.9126,
+        "hit@100": 0.9612,
+        "mrr@10": 0.5154
+      },
+      "hybrid-base": {
+        "n": 103,
+        "hit@1": 0.5631,
+        "hit@10": 0.9029,
+        "hit@30": 0.9515,
+        "hit@100": 0.9709,
+        "mrr@10": 0.6714
+      },
+      "dense-ft": {
+        "n": 103,
+        "hit@1": 0.6311,
+        "hit@10": 0.932,
+        "hit@30": 0.9515,
+        "hit@100": 0.9709,
+        "mrr@10": 0.7371
+      },
+      "hybrid-ft": {
+        "n": 103,
+        "hit@1": 0.6019,
+        "hit@10": 0.9223,
+        "hit@30": 0.9515,
+        "hit@100": 0.9709,
+        "mrr@10": 0.7133
+      }
+    },
+    "comparisons": [
+      {
+        "system": "dense-ft",
+        "baseline": "dense-base",
+        "n": 103,
+        "delta_mrr@10": 0.2216,
+        "ci95": [
+          0.1588,
+          0.2991
+        ],
+        "wins": 46,
+        "losses": 9,
+        "ties": 48
+      },
+      {
+        "system": "hybrid-ft",
+        "baseline": "hybrid-base",
+        "n": 103,
+        "delta_mrr@10": 0.0419,
+        "ci95": [
+          0.0039,
+          0.0827
+        ],
+        "wins": 23,
+        "losses": 11,
+        "ties": 69
+      },
+      {
+        "system": "hybrid-base",
+        "baseline": "bm25",
+        "n": 103,
+        "delta_mrr@10": 0.0178,
+        "ci95": [
+          -0.0324,
+          0.0665
+        ],
+        "wins": 26,
+        "losses": 21,
+        "ties": 56
+      },
+      {
+        "system": "hybrid-base",
+        "baseline": "dense-base",
+        "n": 103,
+        "delta_mrr@10": 0.156,
+        "ci95": [
+          0.0944,
+          0.2192
+        ],
+        "wins": 40,
+        "losses": 13,
+        "ties": 50
+      }
+    ],
+    "best_overlap": {
+      "median_before": 0.8049,
+      "median_after": 0.3214
+    }
+  },
+  "settings": {
+    "kinds": [
+      "abstract",
+      "description"
+    ],
+    "t1a_percentiles": [
+      25,
+      50,
+      75
+    ],
+    "t1a_hit_ks": [
+      1,
+      10,
+      30
+    ],
+    "t1b_min_paragraphs": 4,
+    "t1b_masked_paragraphs": 3,
+    "t1b_hit_ks": [
+      1,
+      10,
+      30,
+      100
+    ],
+    "mrr_k": 10,
+    "rrf_k": 60,
+    "comparisons": [
+      [
+        "dense-ft",
+        "dense-base"
+      ],
+      [
+        "hybrid-ft",
+        "hybrid-base"
+      ],
+      [
+        "hybrid-base",
+        "bm25"
+      ],
+      [
+        "hybrid-base",
+        "dense-base"
+      ]
+    ],
+    "bootstrap_resamples": 1000,
+    "seed": 13,
+    "min_ci_queries": 30
+  },
+  "indexes": {
+    "base": {
+      "model": {
+        "source": "hub",
+        "id": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "weights_sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db"
+      },
+      "data_hash": "e73ecf7653006198e9904cf5d9532ac9070de974e08229017a29309591faefe0",
+      "settings": {
+        "data_dir": "data/patent_data_small",
+        "lang": "en",
+        "batch_size": 64,
+        "max_seq_length": 256,
+        "l2_normalized": true,
+        "device": "mps:0"
+      },
+      "passages_total": 32272
+    },
+    "ft": {
+      "model": {
+        "source": "local",
+        "path": "models/vehicles_en/claimtrace-ft",
+        "weights_sha256": "b2df2349f3cb04cef29a47951b5ef490509917e990a13541c764fe1aaa41ce5d"
+      },
+      "data_hash": "e73ecf7653006198e9904cf5d9532ac9070de974e08229017a29309591faefe0",
+      "settings": {
+        "data_dir": "data/patent_data_small",
+        "lang": "en",
+        "batch_size": 64,
+        "max_seq_length": 256,
+        "l2_normalized": true,
+        "device": "mps:0"
+      },
+      "passages_total": 32272
+    }
+  },
+  "inputs_sha256": {
+    "runs/bm25.jsonl": "ceb5d4d81545a89cf9bb96f654288b8bcba3f78f287e867d98a3007b279bf2eb",
+    "runs/dense-base.jsonl": "c7798916951e6edc02300ff91a11f57499e357379b6bc94e9f18503d30bc36f6",
+    "runs/hybrid-base.jsonl": "8d5f09bf279e177d322bb6b0be277f38c728df0c31d8d7b25072473f45702006",
+    "runs/dense-ft.jsonl": "331fb5ba1fcf1c11fd0dcc0269309784002328aaf31fad54094d4f1fd70a3e42",
+    "runs/hybrid-ft.jsonl": "9ac21efc8e92f266bf3631cc1059f8b286c429f4f3b9bd524c037aad3c7fad6a"
+  },
+  "command": "python -m claimtrace t1",
+  "code_commit": {
+    "commit": "aff8f1955ca411886d3080501819fce56aea421d",
+    "dirty": false,
+    "paths_checked": [
+      "claimtrace",
+      "requirements.txt"
+    ]
+  },
+  "created": "2026-12-16T23:14:13+00:00"
+}

@@ -1,0 +1,135 @@
+{"doc_number": "20240051338", "overlap": 0.5934, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 7", "para 13", "para 15"], "best_overlap_after": 0.2308}
+{"doc_number": "20240051340", "overlap": 0.8125, "quartile": "Q3", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240066913", "overlap": 0.4286, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 2", "para 3", "para 5"], "best_overlap_after": 0.381}
+{"doc_number": "20240066916", "overlap": 1.0, "quartile": "Q4", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240066919", "overlap": 0.9394, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 13", "para 24", "para 71"], "best_overlap_after": 0.3333}
+{"doc_number": "20240066920", "overlap": 0.9688, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 11", "para 19", "para 34"], "best_overlap_after": 0.3438}
+{"doc_number": "20240075769", "overlap": 0.9091, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 2", "para 10", "para 15"], "best_overlap_after": 0.4545}
+{"doc_number": "20240083197", "overlap": 0.88, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 3", "para 11", "para 21"], "best_overlap_after": 0.28}
+{"doc_number": "20240083200", "overlap": 0.84, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 12", "para 31", "para 37"], "best_overlap_after": 0.32}
+{"doc_number": "20240092123", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 6", "para 9", "para 10"], "best_overlap_after": 0.375}
+{"doc_number": "20240100885", "overlap": 0.4605, "quartile": "Q1", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240100889", "overlap": 0.7368, "quartile": "Q2", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240116309", "overlap": 0.6087, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 3", "para 9", "para 10"], "best_overlap_after": 0.2174}
+{"doc_number": "20240116311", "overlap": 0.3077, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 3", "para 6", "para 16"], "best_overlap_after": 0.2154}
+{"doc_number": "20240116315", "overlap": 0.5862, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 18", "para 29", "para 30"], "best_overlap_after": 0.5517}
+{"doc_number": "20240123760", "overlap": 0.55, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 4", "para 29", "para 35"], "best_overlap_after": 0.25}
+{"doc_number": "20240123761", "overlap": 0.7674, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 6", "para 12", "para 30"], "best_overlap_after": 0.3256}
+{"doc_number": "20240123762", "overlap": 0.8056, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 6", "para 10", "para 22"], "best_overlap_after": 0.3056}
+{"doc_number": "20240123764", "overlap": 0.931, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 30", "para 34", "para 56"], "best_overlap_after": 0.4483}
+{"doc_number": "20240123768", "overlap": 0.8462, "quartile": "Q3", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240123769", "overlap": 0.4409, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 1", "para 6", "para 25"], "best_overlap_after": 0.3118}
+{"doc_number": "20240131862", "overlap": 0.6667, "quartile": "Q2", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240131863", "overlap": 0.9167, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 3", "para 4", "para 6"], "best_overlap_after": 0.4583}
+{"doc_number": "20240140146", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 44", "para 57", "para 77"], "best_overlap_after": 0.5517}
+{"doc_number": "20240157732", "overlap": 0.8857, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 9", "para 11", "para 20"], "best_overlap_after": 0.3143}
+{"doc_number": "20240174026", "overlap": 0.4348, "quartile": "Q1", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240174029", "overlap": 0.481, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 54", "para 56", "para 105"], "best_overlap_after": 0.2532}
+{"doc_number": "20240174030", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 4", "para 10", "para 19"], "best_overlap_after": 0.2812}
+{"doc_number": "20240181803", "overlap": 0.875, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 10", "para 15", "para 19"], "best_overlap_after": 0.375}
+{"doc_number": "20240181807", "overlap": 0.6042, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 8", "para 9", "para 39"], "best_overlap_after": 0.2083}
+{"doc_number": "20240181808", "overlap": 0.675, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 2", "para 9", "para 28"], "best_overlap_after": 0.25}
+{"doc_number": "20240181809", "overlap": 0.56, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 8", "para 9", "para 39"], "best_overlap_after": 0.26}
+{"doc_number": "20240181811", "overlap": 0.5244, "quartile": "Q1", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240190168", "overlap": 0.8571, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 1", "para 2", "para 3"], "best_overlap_after": 0.3214}
+{"doc_number": "20240190169", "overlap": 0.8824, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 1", "para 8", "para 14"], "best_overlap_after": 0.1765}
+{"doc_number": "20240190171", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 8", "para 10", "para 18"], "best_overlap_after": 0.2424}
+{"doc_number": "20240190174", "overlap": 0.5882, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 8", "para 9", "para 17"], "best_overlap_after": 0.3176}
+{"doc_number": "20240190175", "overlap": 0.9545, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 12", "para 14", "para 18"], "best_overlap_after": 0.1818}
+{"doc_number": "20240208263", "overlap": 0.9231, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 1", "para 3", "para 10"], "best_overlap_after": 0.3846}
+{"doc_number": "20240208268", "overlap": 0.7292, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 9", "para 16", "para 71"], "best_overlap_after": 0.3958}
+{"doc_number": "20240217264", "overlap": 0.2766, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 17", "para 30", "para 42"], "best_overlap_after": 0.2128}
+{"doc_number": "20240217267", "overlap": 0.9375, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 3", "para 11", "para 24"], "best_overlap_after": 0.625}
+{"doc_number": "20240217270", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 4", "para 5", "para 78"], "best_overlap_after": 0.6818}
+{"doc_number": "20240217271", "overlap": 0.7429, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 8", "para 10", "para 19"], "best_overlap_after": 0.2}
+{"doc_number": "20240227435", "overlap": 0.6667, "quartile": "Q2", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240227437", "overlap": 0.9556, "quartile": "Q4", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240227440", "overlap": 0.9167, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 3", "para 4", "para 6"], "best_overlap_after": 0.4583}
+{"doc_number": "20240239140", "overlap": 1.0, "quartile": "Q4", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240246358", "overlap": 0.6667, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 10", "para 22", "para 29"], "best_overlap_after": 0.4444}
+{"doc_number": "20240246360", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 16", "para 31", "para 32"], "best_overlap_after": 0.4545}
+{"doc_number": "20240253393", "overlap": 0.5676, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 5", "para 20", "para 26"], "best_overlap_after": 0.3784}
+{"doc_number": "20240253394", "overlap": 0.96, "quartile": "Q4", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240253397", "overlap": 0.84, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 9", "para 12", "para 52"], "best_overlap_after": 0.36}
+{"doc_number": "20240253399", "overlap": 0.8684, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 18", "para 29", "para 34"], "best_overlap_after": 0.5}
+{"doc_number": "20240262128", "overlap": 0.7407, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 2", "para 3", "para 5"], "best_overlap_after": 0.3333}
+{"doc_number": "20240262129", "overlap": 0.8936, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 1", "para 9", "para 11"], "best_overlap_after": 0.3617}
+{"doc_number": "20240262133", "overlap": 0.8857, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 4", "para 5", "para 12"], "best_overlap_after": 0.3143}
+{"doc_number": "20240270016", "overlap": 0.5, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 10", "para 11", "para 12"], "best_overlap_after": 0.2727}
+{"doc_number": "20240278595", "overlap": 0.6716, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 2", "para 10", "para 26"], "best_overlap_after": 0.2537}
+{"doc_number": "20240278600", "overlap": 0.9474, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 7", "para 14", "para 18"], "best_overlap_after": 0.2632}
+{"doc_number": "20240286435", "overlap": 0.7021, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 2", "para 23", "para 26"], "best_overlap_after": 0.383}
+{"doc_number": "20240286439", "overlap": 0.3, "quartile": "Q1", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240286441", "overlap": 0.8462, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 3", "para 10", "para 13"], "best_overlap_after": 0.359}
+{"doc_number": "20240294036", "overlap": 0.9556, "quartile": "Q4", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240300268", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 1", "para 2", "para 3"], "best_overlap_after": 0.1429}
+{"doc_number": "20240300271", "overlap": 0.75, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 2", "para 4", "para 5"], "best_overlap_after": 0.35}
+{"doc_number": "20240308271", "overlap": 0.3429, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 2", "para 4", "para 8"], "best_overlap_after": 0.2857}
+{"doc_number": "20240308272", "overlap": 1.0, "quartile": "Q4", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240308273", "overlap": 0.4815, "quartile": "Q1", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240308274", "overlap": 0.7143, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 1", "para 36", "para 71"], "best_overlap_after": 0.3714}
+{"doc_number": "20240326517", "overlap": 0.8049, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 2", "para 12", "para 13"], "best_overlap_after": 0.439}
+{"doc_number": "20240336094", "overlap": 0.6, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 4", "para 6", "para 7"], "best_overlap_after": 0.3}
+{"doc_number": "20240343061", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 1", "para 12", "para 21"], "best_overlap_after": 0.619}
+{"doc_number": "20240351374", "overlap": 0.2857, "quartile": "Q1", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240359502", "overlap": 0.8182, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 1", "para 2", "para 16"], "best_overlap_after": 0.6818}
+{"doc_number": "20240359508", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 1", "para 2", "para 10"], "best_overlap_after": 0.4}
+{"doc_number": "20240367461", "overlap": 0.449, "quartile": "Q1", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240375431", "overlap": 0.9848, "quartile": "Q4", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240375434", "overlap": 0.6949, "quartile": "Q2", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240375435", "overlap": 0.3765, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 6", "para 7", "para 13"], "best_overlap_after": 0.3412}
+{"doc_number": "20240375436", "overlap": 0.5493, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 9", "para 34", "para 35"], "best_overlap_after": 0.2817}
+{"doc_number": "20240383276", "overlap": 0.7692, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 2", "para 18", "para 50"], "best_overlap_after": 0.2821}
+{"doc_number": "20240383277", "overlap": 0.7273, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 2", "para 4", "para 5"], "best_overlap_after": 0.2727}
+{"doc_number": "20240383281", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 2", "para 3", "para 4"], "best_overlap_after": 0.2174}
+{"doc_number": "20240391274", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 13", "para 22", "para 23"], "best_overlap_after": 0.4138}
+{"doc_number": "20240391276", "overlap": 0.6812, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 2", "para 5", "para 9"], "best_overlap_after": 0.1449}
+{"doc_number": "20240391278", "overlap": 0.2459, "quartile": "Q1", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240399794", "overlap": 0.8, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 9", "para 11", "para 12"], "best_overlap_after": 0.34}
+{"doc_number": "20240399795", "overlap": 0.9167, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 3", "para 8", "para 35"], "best_overlap_after": 0.4583}
+{"doc_number": "20240408912", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 16", "para 27", "para 32"], "best_overlap_after": 0.3103}
+{"doc_number": "20240408915", "overlap": 0.4925, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 28", "para 31", "para 36"], "best_overlap_after": 0.2985}
+{"doc_number": "20240408916", "overlap": 0.4133, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 18", "para 29", "para 35"], "best_overlap_after": 0.2667}
+{"doc_number": "20240408917", "overlap": 0.4928, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 28", "para 31", "para 36"], "best_overlap_after": 0.2899}
+{"doc_number": "20240408921", "overlap": 0.7105, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 8", "para 10", "para 13"], "best_overlap_after": 0.3684}
+{"doc_number": "20240416677", "overlap": 0.9355, "quartile": "Q3", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240416681", "overlap": 0.6207, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 23", "para 35", "para 39"], "best_overlap_after": 0.3103}
+{"doc_number": "20240416682", "overlap": 0.8148, "quartile": "Q3", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240416684", "overlap": 0.9231, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 1", "para 3", "para 4"], "best_overlap_after": 0.0385}
+{"doc_number": "20240416686", "overlap": 0.8889, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 9", "para 15", "para 28"], "best_overlap_after": 0.5556}
+{"doc_number": "20240424829", "overlap": 0.8654, "quartile": "Q3", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240424830", "overlap": 0.9211, "quartile": "Q3", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20240424835", "overlap": 0.541, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 28", "para 31", "para 36"], "best_overlap_after": 0.3607}
+{"doc_number": "20250001808", "overlap": 0.5429, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 28", "para 31", "para 36"], "best_overlap_after": 0.3143}
+{"doc_number": "20250010661", "overlap": 0.3768, "quartile": "Q1", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20250018743", "overlap": 0.3469, "quartile": "Q1", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20250018751", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 6", "para 7", "para 8"], "best_overlap_after": 0.2857}
+{"doc_number": "20250026151", "overlap": 0.5, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 13", "para 22", "para 37"], "best_overlap_after": 0.2826}
+{"doc_number": "20250033407", "overlap": 0.6078, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 14", "para 22", "para 26"], "best_overlap_after": 0.2941}
+{"doc_number": "20250033412", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 2", "para 4", "para 18"], "best_overlap_after": 0.0833}
+{"doc_number": "20250033415", "overlap": 0.2576, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 37", "para 38", "para 44"], "best_overlap_after": 0.197}
+{"doc_number": "20250042197", "overlap": 0.5571, "quartile": "Q1", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20250042202", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 1", "para 8", "para 25"], "best_overlap_after": 0.4762}
+{"doc_number": "20250042205", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 1", "para 16", "para 54"], "best_overlap_after": 0.6216}
+{"doc_number": "20250050684", "overlap": 0.6852, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 6", "para 14", "para 40"], "best_overlap_after": 0.4074}
+{"doc_number": "20250058588", "overlap": 0.7321, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 2", "para 51", "para 53"], "best_overlap_after": 0.25}
+{"doc_number": "20250074108", "overlap": 0.9615, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 1", "para 10", "para 14"], "best_overlap_after": 0.4231}
+{"doc_number": "20250074109", "overlap": 0.9545, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 20", "para 26", "para 37"], "best_overlap_after": 0.3182}
+{"doc_number": "20250083477", "overlap": 0.3784, "quartile": "Q1", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20250083480", "overlap": 0.9756, "quartile": "Q4", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20250100329", "overlap": 0.5517, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 8", "para 10", "para 19"], "best_overlap_after": 0.1379}
+{"doc_number": "20250100331", "overlap": 0.766, "quartile": "Q2", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20250108662", "overlap": 0.7353, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 22", "para 25", "para 33"], "best_overlap_after": 0.4118}
+{"doc_number": "20250108664", "overlap": 0.96, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 1", "para 4", "para 30"], "best_overlap_after": 0.44}
+{"doc_number": "20250108665", "overlap": 0.625, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 37", "para 52", "para 60"], "best_overlap_after": 0.4}
+{"doc_number": "20250108667", "overlap": 0.9767, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 1", "para 58", "para 68"], "best_overlap_after": 0.4186}
+{"doc_number": "20250108668", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 1", "para 34", "para 45"], "best_overlap_after": 0.5517}
+{"doc_number": "20250121629", "overlap": 0.5439, "quartile": "Q1", "t1b": true, "masked": ["abstract", "para 2", "para 3", "para 24"], "best_overlap_after": 0.1579}
+{"doc_number": "20250121631", "overlap": 0.75, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 2", "para 16", "para 17"], "best_overlap_after": 0.2083}
+{"doc_number": "20250121632", "overlap": 0.75, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 34", "para 35", "para 36"], "best_overlap_after": 0.3571}
+{"doc_number": "20250121633", "overlap": 0.8667, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 45", "para 58", "para 63"], "best_overlap_after": 0.3333}
+{"doc_number": "20250128543", "overlap": 0.8776, "quartile": "Q3", "t1b": true, "masked": ["abstract", "para 3", "para 4", "para 6"], "best_overlap_after": 0.2041}
+{"doc_number": "20250128547", "overlap": 0.7778, "quartile": "Q2", "t1b": false, "masked": null, "best_overlap_after": null}
+{"doc_number": "20250135802", "overlap": 0.6522, "quartile": "Q2", "t1b": true, "masked": ["abstract", "para 2", "para 5", "para 15"], "best_overlap_after": 0.3478}
+{"doc_number": "20250135803", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 15", "para 16", "para 21"], "best_overlap_after": 0.2667}
+{"doc_number": "20250135808", "overlap": 1.0, "quartile": "Q4", "t1b": true, "masked": ["abstract", "para 2", "para 5", "para 15"], "best_overlap_after": 0.3333}
