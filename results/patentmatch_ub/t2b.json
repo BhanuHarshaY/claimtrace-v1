@@ -1,0 +1,359 @@
+{
+  "counts": {
+    "rows_read": 5068,
+    "rows_x": 2534,
+    "rows_a": 2534,
+    "claims": 2534,
+    "applications": 300,
+    "cited_documents": 675,
+    "paragraphs": 2976,
+    "claims_x_equals_a": 1,
+    "dependent_claims": 2100,
+    "date_min": "2017-03-08",
+    "date_max": "2018-01-31",
+    "lexical_trap_claims": 1419
+  },
+  "systems": {
+    "bm25": {
+      "overall": {
+        "pairwise_accuracy": 0.5176,
+        "n": 2534,
+        "hit@10": 0.2451,
+        "hit@30": 0.3788,
+        "hit@100": 0.5406,
+        "mrr@10": 0.1007,
+        "ci95": [
+          0.484,
+          0.5512
+        ],
+        "vs_chance": "inconclusive"
+      },
+      "lexical_trap": {
+        "pairwise_accuracy": 0.2322,
+        "n": 1419,
+        "hit@10": 0.1297,
+        "hit@30": 0.2276,
+        "hit@100": 0.3777,
+        "mrr@10": 0.0439
+      },
+      "dependent": {
+        "pairwise_accuracy": 0.524,
+        "n": 2100,
+        "hit@10": 0.2176,
+        "hit@30": 0.3495,
+        "hit@100": 0.51,
+        "mrr@10": 0.0902
+      },
+      "independent": {
+        "pairwise_accuracy": 0.4862,
+        "n": 434,
+        "hit@10": 0.3779,
+        "hit@30": 0.5207,
+        "hit@100": 0.6889,
+        "mrr@10": 0.1516
+      }
+    },
+    "dense-base": {
+      "overall": {
+        "pairwise_accuracy": 0.5345,
+        "n": 2534,
+        "hit@10": 0.2932,
+        "hit@30": 0.4499,
+        "hit@100": 0.6212,
+        "mrr@10": 0.1163,
+        "ci95": [
+          0.5024,
+          0.5638
+        ],
+        "vs_chance": "above"
+      },
+      "lexical_trap": {
+        "pairwise_accuracy": 0.376,
+        "n": 1419,
+        "hit@10": 0.2163,
+        "hit@30": 0.3432,
+        "hit@100": 0.5194,
+        "mrr@10": 0.0776
+      },
+      "dependent": {
+        "pairwise_accuracy": 0.5283,
+        "n": 2100,
+        "hit@10": 0.2738,
+        "hit@30": 0.4262,
+        "hit@100": 0.6,
+        "mrr@10": 0.1109
+      },
+      "independent": {
+        "pairwise_accuracy": 0.5645,
+        "n": 434,
+        "hit@10": 0.3871,
+        "hit@30": 0.5645,
+        "hit@100": 0.7235,
+        "mrr@10": 0.1423
+      }
+    },
+    "hybrid-base": {
+      "overall": {
+        "pairwise_accuracy": 0.532,
+        "n": 2534,
+        "hit@10": 0.3185,
+        "hit@30": 0.4834,
+        "hit@100": 0.6563,
+        "mrr@10": 0.127,
+        "ci95": [
+          0.4977,
+          0.562
+        ],
+        "vs_chance": "inconclusive"
+      },
+      "lexical_trap": {
+        "pairwise_accuracy": 0.2861,
+        "n": 1419,
+        "hit@10": 0.1966,
+        "hit@30": 0.3312,
+        "hit@100": 0.5144,
+        "mrr@10": 0.0681
+      },
+      "dependent": {
+        "pairwise_accuracy": 0.5307,
+        "n": 2100,
+        "hit@10": 0.2905,
+        "hit@30": 0.4586,
+        "hit@100": 0.629,
+        "mrr@10": 0.1149
+      },
+      "independent": {
+        "pairwise_accuracy": 0.538,
+        "n": 434,
+        "hit@10": 0.4539,
+        "hit@30": 0.6037,
+        "hit@100": 0.788,
+        "mrr@10": 0.1855
+      }
+    },
+    "dense-ft": {
+      "overall": {
+        "pairwise_accuracy": 0.5255,
+        "n": 2534,
+        "hit@10": 0.3129,
+        "hit@30": 0.474,
+        "hit@100": 0.6606,
+        "mrr@10": 0.1236,
+        "ci95": [
+          0.4946,
+          0.5568
+        ],
+        "vs_chance": "inconclusive"
+      },
+      "lexical_trap": {
+        "pairwise_accuracy": 0.3555,
+        "n": 1419,
+        "hit@10": 0.2213,
+        "hit@30": 0.3559,
+        "hit@100": 0.5631,
+        "mrr@10": 0.0782
+      },
+      "dependent": {
+        "pairwise_accuracy": 0.5283,
+        "n": 2100,
+        "hit@10": 0.281,
+        "hit@30": 0.4419,
+        "hit@100": 0.6314,
+        "mrr@10": 0.1125
+      },
+      "independent": {
+        "pairwise_accuracy": 0.5115,
+        "n": 434,
+        "hit@10": 0.4677,
+        "hit@30": 0.629,
+        "hit@100": 0.8018,
+        "mrr@10": 0.1775
+      }
+    },
+    "hybrid-ft": {
+      "overall": {
+        "pairwise_accuracy": 0.5136,
+        "n": 2534,
+        "hit@10": 0.324,
+        "hit@30": 0.4929,
+        "hit@100": 0.6634,
+        "mrr@10": 0.1254,
+        "ci95": [
+          0.4806,
+          0.5444
+        ],
+        "vs_chance": "inconclusive"
+      },
+      "lexical_trap": {
+        "pairwise_accuracy": 0.2657,
+        "n": 1419,
+        "hit@10": 0.1966,
+        "hit@30": 0.3347,
+        "hit@100": 0.525,
+        "mrr@10": 0.0635
+      },
+      "dependent": {
+        "pairwise_accuracy": 0.5181,
+        "n": 2100,
+        "hit@10": 0.2962,
+        "hit@30": 0.46,
+        "hit@100": 0.631,
+        "mrr@10": 0.1139
+      },
+      "independent": {
+        "pairwise_accuracy": 0.4919,
+        "n": 434,
+        "hit@10": 0.4585,
+        "hit@30": 0.6521,
+        "hit@100": 0.8203,
+        "mrr@10": 0.181
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "system": "dense-ft",
+      "baseline": "dense-base",
+      "n": 2534,
+      "applications": 300,
+      "delta_accuracy": -0.0091,
+      "ci95": [
+        -0.0233,
+        0.0057
+      ],
+      "excludes_zero": false,
+      "wins": 133,
+      "losses": 156,
+      "ties": 2245
+    },
+    {
+      "system": "hybrid-ft",
+      "baseline": "hybrid-base",
+      "n": 2534,
+      "applications": 300,
+      "delta_accuracy": -0.0184,
+      "ci95": [
+        -0.0293,
+        -0.0063
+      ],
+      "excludes_zero": true,
+      "wins": 80,
+      "losses": 127,
+      "ties": 2327
+    },
+    {
+      "system": "hybrid-base",
+      "baseline": "bm25",
+      "n": 2534,
+      "applications": 300,
+      "delta_accuracy": 0.0144,
+      "ci95": [
+        -0.0049,
+        0.0342
+      ],
+      "excludes_zero": false,
+      "wins": 232,
+      "losses": 201,
+      "ties": 2101
+    },
+    {
+      "system": "hybrid-base",
+      "baseline": "dense-base",
+      "n": 2534,
+      "applications": 300,
+      "delta_accuracy": -0.0026,
+      "ci95": [
+        -0.0226,
+        0.017
+      ],
+      "excludes_zero": false,
+      "wins": 191,
+      "losses": 197,
+      "ties": 2146
+    }
+  ],
+  "settings": {
+    "hit_ks": [
+      10,
+      30,
+      100
+    ],
+    "mrr_k": 10,
+    "chance": 0.5,
+    "rrf_k": 60,
+    "comparisons": [
+      [
+        "dense-ft",
+        "dense-base"
+      ],
+      [
+        "hybrid-ft",
+        "hybrid-base"
+      ],
+      [
+        "hybrid-base",
+        "bm25"
+      ],
+      [
+        "hybrid-base",
+        "dense-base"
+      ]
+    ],
+    "bootstrap_resamples": 1000,
+    "bootstrap_unit": "application",
+    "seed": 13,
+    "bm25_lang": "en",
+    "batch_size": 64,
+    "max_seq_length": 256,
+    "device": "mps:0",
+    "l2_normalized": true
+  },
+  "encoders": {
+    "base": {
+      "model": {
+        "source": "hub",
+        "id": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "weights_sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db"
+      },
+      "data_hash": "e73ecf7653006198e9904cf5d9532ac9070de974e08229017a29309591faefe0",
+      "settings": {
+        "data_dir": "data/patent_data_small",
+        "lang": "en",
+        "batch_size": 64,
+        "max_seq_length": 256,
+        "l2_normalized": true,
+        "device": "mps:0"
+      },
+      "passages_total": 32272
+    },
+    "ft": {
+      "model": {
+        "source": "local",
+        "path": "models/vehicles_en/claimtrace-ft",
+        "weights_sha256": "b2df2349f3cb04cef29a47951b5ef490509917e990a13541c764fe1aaa41ce5d"
+      },
+      "data_hash": "e73ecf7653006198e9904cf5d9532ac9070de974e08229017a29309591faefe0",
+      "settings": {
+        "data_dir": "data/patent_data_small",
+        "lang": "en",
+        "batch_size": 64,
+        "max_seq_length": 256,
+        "l2_normalized": true,
+        "device": "mps:0"
+      },
+      "passages_total": 32272
+    }
+  },
+  "dataset_manifest_sha256": "89271091a88ebd9e262f385d9b38361ca12365be157c887519e11fb1151fce76",
+  "command": "python -m claimtrace t2b",
+  "code_commit": {
+    "commit": "0c1388c9558b1eb21dd5f40ce64b24bf2aec44a8",
+    "dirty": false,
+    "paths_checked": [
+      "claimtrace",
+      "requirements.txt"
+    ]
+  },
+  "created": "2026-12-17T20:28:31+00:00"
+}
