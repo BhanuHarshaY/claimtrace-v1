@@ -157,7 +157,7 @@ MPS training is not deterministic, so a retrain can shift fine-tuned numbers sli
 
 **Conclusion.** The pipeline works end to end, and fine-tuning gives a measured gain on claim-to-own-patent matching, not evidence of better prior-art search.
 
-**Prior-art eval (Phase 1, in progress).** [docs/eval_protocol.md](docs/eval_protocol.md) predeclares an eval on examiner citations from [prior-art-bench-v1](https://huggingface.co/datasets/patentmechanics/prior-art-bench-v1) (Patent Mechanics, CC BY 4.0).
+**Prior-art eval (Phase 1, in progress).** [docs/eval_protocol.md](docs/eval_protocol.md) predeclares an eval on examiner citations from [prior-art-bench-v1](https://huggingface.co/datasets/patentmechanics/prior-art-bench-v1) (Patent Mechanics, CC BY 4.0). It also uses the ultra-balanced test split of [PatentMatch](https://hpi.de/naumann/s/patentmatch) (Risch, Alder, Hewel and Krestel, CC BY 4.0).
 
 ## Limitations and next steps
 

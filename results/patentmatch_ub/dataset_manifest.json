@@ -1,0 +1,116 @@
+{
+  "dataset": "patentmatch_ub",
+  "sources": [
+    {
+      "name": "PatentMatch, ultra-balanced test split (Risch, Alder, Hewel and Krestel, 2020)",
+      "url": "https://hpi.de/naumann/s/patentmatch",
+      "share": "https://my.hidrive.com/share/rwfam92omy",
+      "file": "patentmatch_test_ultrabalanced.zip",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "licence_source": "https://arxiv.org/abs/2012.13919, section 3",
+      "downloaded": "2026-12-17"
+    }
+  ],
+  "verified": "the zip's sha256 equals the pinned PM_ZIP_SHA256",
+  "files": {
+    "zip": {
+      "path": "data/eval/patentmatch/267e85f2/patentmatch_test_ultrabalanced.zip",
+      "bytes": 1646064,
+      "sha256": "267e85f2ebd306c3a52d0d2eb9640777a3855dd7e78b75978d0dda0109ab440a"
+    }
+  },
+  "extracted": {
+    "path": "data/eval/patentmatch/267e85f2/patentmatch_test_ultrabalanced.tsv",
+    "bytes": 5590048,
+    "sha256": "9ea9d6397fe7a6bad5ca76dce3d92fb47583a3c97e3c6b363439426e9db73165"
+  },
+  "labels": {
+    "1": "X",
+    "0": "A",
+    "source": "https://github.com/julian-risch/PatentMatch/blob/master/pipeline/7_createDatasets.py: positives[\"label\"]=\"1\", negatives[\"label\"]=\"0\""
+  },
+  "counts": {
+    "rows_read": 5068,
+    "rows_x": 2534,
+    "rows_a": 2534,
+    "claims": 2534,
+    "applications": 300,
+    "cited_documents": 675,
+    "paragraphs": 2976,
+    "claims_x_equals_a": 1,
+    "dependent_claims": 2100,
+    "date_min": "2017-03-08",
+    "date_max": "2018-01-31"
+  },
+  "notes": {
+    "claims_x_equals_a": [
+      "EP3238811A1:d3eb2b129651"
+    ],
+    "claims_x_equals_a_rule": "kept: equal scores give 0.5 credit in every system, so these claims cancel in paired comparisons (Amendment 4, D-047)"
+  },
+  "leakage": {
+    "text": {
+      "training_texts": {
+        "corpus": "vehicles_en",
+        "data_hash": "e73ecf7653006198e9904cf5d9532ac9070de974e08229017a29309591faefe0",
+        "patents": 505,
+        "claim_items": 8190,
+        "abstract_passages": 505
+      },
+      "items_checked": 2534,
+      "ngram": 8,
+      "min_share": 0.5,
+      "overlaps": [],
+      "highest_share": {
+        "bins": {
+          "[0.0, 0.1)": 2524,
+          "[0.1, 0.2)": 8,
+          "[0.2, 0.3)": 2,
+          "[0.3, 0.4)": 0,
+          "[0.4, 0.5)": 0,
+          "[0.5, 0.6)": 0,
+          "[0.6, 0.7)": 0,
+          "[0.7, 0.8)": 0,
+          "[0.8, 0.9)": 0,
+          "[0.9, 1.0]": 0
+        },
+        "p50": 0.0,
+        "p90": 0.0143,
+        "p99": 0.0714,
+        "max": 0.2222
+      }
+    },
+    "family_and_group_key": "not applicable: the file has no family data (protocol, T2b)"
+  },
+  "settings": {
+    "columns": {
+      "application": "patent_application_id",
+      "cited": "cited_document_id",
+      "claim": "text",
+      "paragraph": "text_b",
+      "label": "label",
+      "date": "date"
+    },
+    "id_chars": 12,
+    "dependent_re": "\\bclaims?\\b (case-insensitive)",
+    "leak_ngram": 8,
+    "leak_min_share": 0.5,
+    "leak_bin_width": 0.1,
+    "leak_percentiles": [
+      50,
+      90,
+      99
+    ]
+  },
+  "command": "python -m claimtrace t2b --fetch",
+  "code_commit": {
+    "commit": "843a597ba2f99cdc6dfd6a37301992a566ef8610",
+    "dirty": false,
+    "paths_checked": [
+      "claimtrace",
+      "requirements.txt"
+    ]
+  },
+  "created": "2026-12-17T19:38:29+00:00"
+}

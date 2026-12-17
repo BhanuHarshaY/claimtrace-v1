@@ -459,6 +459,7 @@ The Thinkstruct homepage (www.thinkstruct.com, read 2026-12-04) states "98 perce
    - One claim (EP3238811A1) has the same paragraph text as its X and its A paragraph. It stays in. The tie rule gives it 0.5 credit in every system, so it adds zero to every paired difference and moves any accuracy by at most 0.0002. The manifest lists it under `notes`.
    - Leakage training texts are the parsed claim items (8,190) and the "title. abstract" passages (505) of the 505 vehicles_en train-split patents, the texts the ft encoder was trained on. 8-grams are counted once each. The file has no family data, so only the text check applies.
    - The run refuses a manifest written from uncommitted code, a manifest that lists a leakage overlap, and a file whose counts differ from the manifest.
+   - Counts measured by `t2b --fetch` at commit 843a597 (`results/patentmatch_ub/dataset_manifest.json`) equal every estimate: 5,068 rows (2,534 X and 2,534 A), 2,534 claims, 300 applications, 675 cited documents, 2,976 distinct paragraphs, and `date` values from 2017-03-08 to 2018-01-31. Leakage: none of the 2,534 claims reaches the 0.5 share. The highest share is 0.2222 and the 99th percentile is 0.0714.
    - Results go to `results/patentmatch_ub/`: `dataset_manifest.json`, `t2b.json`, `metrics.md`, `claims.jsonl` and `runs/`.
 
 ## Attribution
