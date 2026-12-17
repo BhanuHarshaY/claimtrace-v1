@@ -31,7 +31,7 @@ class Patent:
     paragraphs: list[str]
     claims: list[Claim]
     cpc: str
-    pub_date: date
+    pub_date: date | None  # None for documents without a date, e.g. T2b paragraphs (D-041)
     flags: list[str] = field(default_factory=list)
 
 

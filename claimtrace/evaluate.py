@@ -114,17 +114,29 @@ def reciprocal(rank: int | None) -> float:
     return 1.0 / rank if rank is not None and rank <= config.MRR_K else 0.0
 
 
+def bootstrap_ci(values: np.ndarray, groups: np.ndarray | None = None) -> tuple[float, float]:
+    """95% percentile interval of the mean of values, resampling groups with replacement (seed 13). Unrounded,
+    so a decision such as "excludes zero" never depends on rounding.
+
+    Without groups each value is its own group. With groups (T2b: applications), a resample draws whole
+    groups, and its statistic is the mean over every value of the drawn groups.
+    """
+    _, group = np.unique(np.arange(len(values)) if groups is None else groups, return_inverse=True)
+    sums, sizes = np.bincount(group, weights=values), np.bincount(group)
+    rng = np.random.default_rng(config.SEED)
+    draws = rng.integers(0, len(sums), (config.BOOTSTRAP_RESAMPLES, len(sums)))
+    low, high = np.percentile(sums[draws].sum(axis=1) / sizes[draws].sum(axis=1), [2.5, 97.5])
+    return float(low), float(high)
+
+
 def paired_bootstrap(new: list[dict], old: list[dict], key: str, rows: list[int]) -> dict:
     """Delta MRR@10 with a 95% CI from resampling queries; wins/losses/ties compare full ranks."""
     diff = np.array([reciprocal(new[i][key]) - reciprocal(old[i][key]) for i in rows])
-    rng = np.random.default_rng(config.SEED)
-    means = diff[rng.integers(0, len(diff), (config.BOOTSTRAP_RESAMPLES, len(diff)))].mean(axis=1)
-    low, high = np.percentile(means, [2.5, 97.5])
     # A target that was never scored ranks below every scored target; two unscored targets tie.
     a = np.array([np.inf if new[i][key] is None else new[i][key] for i in rows])
     b = np.array([np.inf if old[i][key] is None else old[i][key] for i in rows])
     return {"n": len(rows), "delta_mrr@10": round(float(diff.mean()), 4),
-            "ci95": [round(float(low), 4), round(float(high), 4)],
+            "ci95": [round(bound, 4) for bound in bootstrap_ci(diff)],
             "wins": int((a < b).sum()), "losses": int((a > b).sum()), "ties": int((a == b).sum())}
 
 

@@ -442,6 +442,24 @@ The Thinkstruct homepage (www.thinkstruct.com, read 2026-12-04) states "98 perce
    - Code fix found while writing T1: the wins, losses and ties count put an unscored target at rank "number of queries + 1", which can be better than a real rank. An unscored target now ranks below every scored target, and two unscored targets tie. No stored T0 result changes: no T0 run has an unscored target, and the T0 comparisons recomputed from the stored runs equal `eval.json`.
    - I ran T1b development once on the train-split queries (373 of 505 eligible). It wrote nothing.
    - Results go to `results/vehicles_en/t1/`: `t1.json`, `metrics.md`, `queries.jsonl` and `runs/`.
+4. 2026-12-16. T2b readings and choices, fixed before any T2b result.
+   - Source: the project page's only dataset link is a HiDrive share that holds every split. `t2b --fetch` requests a public share token and downloads `patentmatch_test_ultrabalanced.zip` (1,646,064 bytes) by path. The pinned sha256 decides whether the bytes are kept. A zip already on disk with that sha256 is not downloaded again, so a manual download is the fallback.
+   - Labels: label 1 is X and label 0 is A, from the authors' `pipeline/7_createDatasets.py` (`positives["label"]="1"`, `negatives["label"]="0"`). The paper calls X the positive sample but gives no numbers.
+   - Label check, before any scoring: I read 3 claims drawn with seed 13 (EP3184780A1:301826845c77, EP3188209A1:2900332143de, EP3174314A1:9f0a8f021e4c), each with its label-1 and label-0 paragraph. In all three, the label-1 paragraph matches the claimed structure and the label-0 paragraph is related background, which fits 1 = X. This check guards against a full label inversion, not against individual label errors.
+   - Chance is 0.5 pairwise accuracy. Each system's pairwise accuracy gets a 95% percentile interval from the application-level bootstrap. A system is above chance only if its interval excludes 0.5. Only the overall result gets this statement, not the slices.
+   - Ties: a claim whose X and A paragraphs get equal scores gets 0.5 credit. A paragraph that gets no score ranks last: it loses to a scored paragraph, and two unscored paragraphs tie.
+   - A paragraph is its exact text, without surrounding whitespace. Its ID is the first 12 hex characters of the text's sha256, and the corpus is sorted by ID, so the order that breaks rank ties carries no label information. A claim is (application, exact text), with ID `application:hash`. No text is committed.
+   - Paragraphs have no publication date. Each one is a dateless one-paragraph document in the same index and search code as T0.
+   - Encoders: the base and ft encoders named in the vehicles_en index manifests, with their weights sha256 checked on load. BM25 (English stopwords) and the embeddings of the paragraphs are built in memory for each run. Nothing is saved in `index/`.
+   - Recall@k of the X paragraph equals Hit@k, because each claim has one X paragraph.
+   - The lexical-trap slice uses the T1 overlap share.
+   - The application-level bootstrap draws applications with replacement. A resample's statistic is the mean over all claims of the drawn applications.
+   - The build stops on a label value other than 1 or 0, on a row with an empty claim or paragraph, and on a claim without exactly one X row and one A row.
+   - Dependent-claim slice, changed before any T2b result: a claim is dependent if its text contains the word "claim" or "claims", case-insensitive. The predeclared rule ("claim" followed by a number) left 377 of its 811 "independent" claims referring to other claims without a number, for example "according to any of the preceding claims" (128 "of the preceding claims", 90 "of any preceding claim"). I counted this on the pinned file before scoring anything. Under the new rule, 2,100 claims are dependent and 434 are independent.
+   - One claim (EP3238811A1) has the same paragraph text as its X and its A paragraph. It stays in. The tie rule gives it 0.5 credit in every system, so it adds zero to every paired difference and moves any accuracy by at most 0.0002. The manifest lists it under `notes`.
+   - Leakage training texts are the parsed claim items (8,190) and the "title. abstract" passages (505) of the 505 vehicles_en train-split patents, the texts the ft encoder was trained on. 8-grams are counted once each. The file has no family data, so only the text check applies.
+   - The run refuses a manifest written from uncommitted code, a manifest that lists a leakage overlap, and a file whose counts differ from the manifest.
+   - Results go to `results/patentmatch_ub/`: `dataset_manifest.json`, `t2b.json`, `metrics.md`, `claims.jsonl` and `runs/`.
 
 ## Attribution
 

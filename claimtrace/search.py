@@ -46,7 +46,8 @@ def passes(p: Patent, f: Filters) -> bool:
             return False
     if f.title is not None and normalize_title(p.title) != normalize_title(f.title):
         return False
-    return f.before is None or p.pub_date < f.before
+    # A document without a date never passes a date filter (D-041).
+    return f.before is None or (p.pub_date is not None and p.pub_date < f.before)
 
 
 def patent_mask(patents: list[Patent], f: Filters) -> np.ndarray:
@@ -100,7 +101,8 @@ def to_results(index: Index, order: np.ndarray, score: np.ndarray,
     results = []
     for position, row in enumerate(order, start=1):
         p, passage = index.patents[row], evidence[row]
-        results.append(Result(position, p.doc_number, p.title, p.cpc, p.pub_date.isoformat(),
+        pub_date = p.pub_date.isoformat() if p.pub_date else ""
+        results.append(Result(position, p.doc_number, p.title, p.cpc, pub_date,
                               float(score[row]), str(index.kinds[passage]),
                               index.refs[passage], index.texts[passage]))
     return results

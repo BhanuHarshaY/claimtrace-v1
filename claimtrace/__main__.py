@@ -1,4 +1,4 @@
-"""CLI: python -m claimtrace build | search | bench | eval | errors | t1 | validate."""
+"""CLI: python -m claimtrace build | search | bench | eval | errors | t1 | validate | t2b."""
 import argparse
 import json
 import time
@@ -12,7 +12,9 @@ from claimtrace.index import Index, build_index
 from claimtrace.pab import fetch_validation_files
 from claimtrace.validation import prepare, run_validate
 from claimtrace.search import Filters, patent_mask, search
+from claimtrace.patentmatch import fetch as fetch_patentmatch
 from claimtrace.t1 import run_t1
+from claimtrace.t2b import run_t2b
 
 
 def parse_args() -> argparse.Namespace:
@@ -39,6 +41,12 @@ def parse_args() -> argparse.Namespace:
                            "a manifest of uncommitted code is replaced once the code is committed")
     step.add_argument("--sample", action="store_true",
                       help="draw the seeded list of 20 queries and write the round-1 worksheet")
+    about = ("T2b on PatentMatch (X vs A paragraph for the same claim). Without a flag: run the five systems "
+             "once, from committed code; writes results/patentmatch_ub/")
+    t2b = sub.add_parser("t2b", help=about, description=about)
+    t2b.add_argument("--fetch", action="store_true",
+                     help="download the test zip (pinned sha256), write or verify the manifest with the leakage "
+                          "check, and print the label check; scores nothing")
     s = sub.add_parser("search", parents=[corpus],
                        help="search with a text query or a patent's first claim item")
     s.add_argument("query", nargs="?")
@@ -107,6 +115,10 @@ def main() -> None:
         write_error_cases(args.corpus)
     elif args.cmd == "t1":
         run_t1(args.corpus)
+    elif args.cmd == "t2b" and args.fetch:
+        fetch_patentmatch()
+    elif args.cmd == "t2b":
+        run_t2b()
     elif args.cmd == "validate" and args.fetch:
         fetch_validation_files()
     elif args.cmd == "validate" and args.sample:

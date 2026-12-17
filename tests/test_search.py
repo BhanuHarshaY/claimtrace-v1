@@ -69,3 +69,8 @@ def test_excluded_passages_are_never_scored(index, rank):
     assert hit.evidence_ref != index.refs[own[0]]
     hidden = search_encoded(index, query, q, Filters(), rank, k=10, exclude_passages=own)
     assert "1" not in {r.doc_number for r in hidden}
+
+
+def test_a_document_without_a_date_never_passes_a_date_filter():
+    p = Patent("d", "TIRE", "tread", [], [], "B60C", None)
+    assert passes(p, Filters()) and not passes(p, Filters(before=date(2030, 1, 1)))

@@ -124,6 +124,52 @@ T1B_MIN_PARAGRAPHS = 4  # masking removes 3, so at least one description paragra
 T1B_MASKED_PARAGRAPHS = 3
 T1B_HIT_KS = (1, 10, 30, 100)
 
+# The corpus whose train split the ft encoder learned from. T2b uses its base and ft encoders, and the
+# leakage check compares eval text with its training claim items and abstracts.
+ENCODER_CORPUS = "vehicles_en"
+
+# Text leakage check (protocol "Rules for every tier", D-032).
+LEAK_NGRAM = 8
+LEAK_MIN_SHARE = 0.5  # a claim overlaps at this share of its distinct 8-grams in one training text
+LEAK_BIN_WIDTH = 0.1
+LEAK_PERCENTILES = (50, 90, 99)
+
+# T2b source: PatentMatch ultra-balanced test split (D-023, D-043). The project page's only dataset link
+# is a HiDrive share; one file is fetched from it with a public share token, and the sha256 pin decides.
+PM_NAME = "patentmatch"
+PM_TITLE = "PatentMatch, ultra-balanced test split (Risch, Alder, Hewel and Krestel, 2020)"
+PM_PAGE = "https://hpi.de/naumann/s/patentmatch"
+PM_SHARE_ID = "rwfam92omy"
+PM_SHARE_URL = f"https://my.hidrive.com/share/{PM_SHARE_ID}"
+PM_TOKEN_URL = "https://my.hidrive.com/api/share/token"
+PM_FILE_URL = "https://my.hidrive.com/api/file"
+PM_DOWNLOAD_TIMEOUT = 120  # seconds per request
+PM_ZIP = "patentmatch_test_ultrabalanced.zip"
+PM_ZIP_SHA256 = "267e85f2ebd306c3a52d0d2eb9640777a3855dd7e78b75978d0dda0109ab440a"
+PM_TSV = "patentmatch_test_ultrabalanced.tsv"  # the zip's only member
+PM_LICENCE = "CC BY 4.0"
+PM_LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/"
+PM_LICENCE_SOURCE = "https://arxiv.org/abs/2012.13919, section 3"
+PM_LABELS = {"1": "X", "0": "A"}  # D-045
+PM_LABEL_SOURCE = ("https://github.com/julian-risch/PatentMatch/blob/master/pipeline/7_createDatasets.py: "
+                   'positives["label"]="1", negatives["label"]="0"')
+# Columns read, by meaning. claim_id is never read: it ends with the label.
+PM_COLUMNS = {"application": "patent_application_id", "cited": "cited_document_id", "claim": "text",
+              "paragraph": "text_b", "label": "label", "date": "date"}
+PM_LANG = "en"
+PM_DATA_DIR = ROOT / "data" / "eval" / PM_NAME / PM_ZIP_SHA256[:8]
+PM_RESULTS = RESULTS_ROOT / "patentmatch_ub"  # not a CORPORA entry: T2b builds its corpus in memory
+PM_MANIFEST = PM_RESULTS / "dataset_manifest.json"
+
+# T2b: X versus A for the same claim. Fixed before the T2b run.
+T2B_ID_CHARS = 12  # hex characters of a text's sha256 in claim and paragraph IDs
+T2B_HIT_KS = (10, 30, 100)  # Recall@k of the X paragraph; one X per claim, so it equals Hit@k
+T2B_CHANCE = 0.5  # D-040: a random order puts X above A half the time
+T2B_LABEL_CHECK_CLAIMS = 3  # D-045: seeded claims printed for a reading check before any scoring
+# Dependent claim: the word "claim" or "claims" anywhere, case-insensitive (Amendment 4, D-046). The
+# predeclared "claim + number" missed 377 claims such as "according to any of the preceding claims".
+T2B_DEPENDENT_RE = r"\bclaims?\b"
+
 # Part 3 training. Fixed before any fine-tuned test-set run.
 FT_INDEX_NAME = "ft"
 TRAIN_BATCH_SIZE = 16

@@ -1,8 +1,7 @@
 """prior-art-bench-v1: pinned download, file checks, T2 queries and the validation sample."""
-import json
 import random
 from collections import defaultdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from pathlib import Path
 
 import pyarrow.parquet as pq
@@ -11,50 +10,25 @@ from huggingface_hub import HfApi, hf_hub_download
 from claimtrace import config
 from claimtrace.data import CANCELLED
 from claimtrace.index import sha256_file
-from claimtrace.manifest import provenance, write_json
+from claimtrace.manifest import fetch_dataset, verify_files
 
 QUERY_COLUMNS = ["query_id", "source", "split", "family_id", "publication_number", "app_number",
                  "priority_date", "cpc_printed", "cpc_current", "claims"]
 QREL_COLUMNS = ["query_id", "family_id", "category", "rel_claims", "keep", "date_ok",
                 "family_earliest_publication_date"]
+FETCH = "validate --fetch"
 
 
 def fetch_validation_files() -> None:
-    """Download at the pinned revision and write the manifest. Replace it only if it records uncommitted code."""
-    old = json.loads(config.PAB_MANIFEST.read_text()) if config.PAB_MANIFEST.exists() else None
-    # Checked before any download: if every file is already on disk with the recorded sha256,
-    # nothing is downloaded and the bytes are the ones fetched on the recorded date.
-    kept = old is not None and all(on_disk(entry) for entry in old["files"].values())
-    files = download_files()
-    record = provenance()
-    today = datetime.now(timezone.utc).date().isoformat()
-    downloaded = old["sources"][0]["downloaded"] if kept else today
-    if old is not None:
-        verify_files()
-        was, now = old["code_commit"], record["code_commit"]
-        if not was["dirty"]:
-            print(f"{config.PAB_MANIFEST} exists and the files match it; nothing written")
-            return
-        if now["dirty"]:
-            print(f"{config.PAB_MANIFEST} records uncommitted code and the code is still uncommitted; "
-                  f"commit {' and '.join(config.CODE_PATHS)}, then run --fetch again; nothing written")
-            return
-        print(f"replacing {config.PAB_MANIFEST}: commit {was['commit'][:7]} (dirty: true) "
-              f"-> {now['commit'][:7]} (dirty: false); downloaded {downloaded}")
-    write_json(config.PAB_MANIFEST, {
+    """Download at the pinned revision, then write or verify the manifest (rules in fetch_dataset)."""
+    fetch_dataset(config.PAB_MANIFEST, FETCH, download_files, lambda files, downloaded: {
         "dataset": config.PAB_NAME,
         "sources": [{"name": config.PAB_NAME, "url": f"https://huggingface.co/datasets/{config.PAB_REPO}",
                      "revision": config.PAB_REVISION, "licence": config.PAB_LICENCE,
                      "licence_url": config.PAB_LICENCE_URL, "downloaded": downloaded}],
         "verified": "each file's sha256 and size equal the Hub's LFS metadata at the pinned revision",
         "files": files,
-        **record,
     })
-
-
-def on_disk(entry: dict) -> bool:
-    path = config.ROOT / entry["path"]
-    return path.is_file() and sha256_file(path) == entry["sha256"]
 
 
 def download_files() -> dict:
@@ -74,22 +48,6 @@ def download_files() -> dict:
                        "bytes": size, "sha256": sha, "rows": pq.ParquetFile(path).metadata.num_rows}
         print(f"{repo_file}: {size / 2**20:.1f} MiB, {files[name]['rows']} rows, sha256 {sha[:12]}")
     return files
-
-
-def verify_files() -> dict[str, Path]:
-    """Paths of the validation files; stop if one is missing or differs from the committed manifest."""
-    if not config.PAB_MANIFEST.exists():
-        raise SystemExit(f"no {config.PAB_MANIFEST}; run: python -m claimtrace validate --fetch")
-    manifest = json.loads(config.PAB_MANIFEST.read_text())
-    paths = {}
-    for name, entry in manifest["files"].items():
-        path = config.ROOT / entry["path"]
-        if not path.is_file():
-            raise SystemExit(f"missing {path}; run: python -m claimtrace validate --fetch")
-        if sha256_file(path) != entry["sha256"]:
-            raise SystemExit(f"{path} differs from the sha256 in {config.PAB_MANIFEST}")
-        paths[name] = path
-    return paths
 
 
 def read_table(path: Path, columns: list[str], filters: list | None = None) -> list[dict]:
@@ -162,7 +120,7 @@ def sample_validation(query_ids: list[str]) -> list[str]:
 
 def validation_sample() -> tuple[list[dict], dict, dict[int, list[str]]]:
     """From the verified raw files: the 20 queries in list order, the rule counts, and label family members."""
-    paths = verify_files()
+    paths = verify_files(config.PAB_MANIFEST, FETCH)
     frame, counts = t2_queries(read_table(paths["queries"], QUERY_COLUMNS),
                                read_table(paths["qrels"], QREL_COLUMNS))
     by_id = {q["query_id"]: q for q in frame}

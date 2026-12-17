@@ -1,7 +1,8 @@
+import numpy as np
 import pytest
 
 from claimtrace import config
-from claimtrace.evaluate import compare_metrics, compare_tier, paired_bootstrap, rank_changes
+from claimtrace.evaluate import bootstrap_ci, compare_metrics, compare_tier, paired_bootstrap, rank_changes
 
 
 def slices(mrr=0.9, hit=0.98, n=135, miss_n=0):
@@ -58,3 +59,17 @@ def test_small_slices_get_no_interval(n, has_interval):
     comparisons = compare_tier(runs, list(range(n)))
     assert [(c["system"], c["baseline"]) for c in comparisons] == config.TIER_COMPARISONS
     assert all((c["ci95"] is not None) == has_interval and c["n"] == n for c in comparisons)
+
+
+def test_bootstrap_without_groups_matches_resampling_each_value():
+    values = np.random.default_rng(0).normal(size=37)
+    draws = np.random.default_rng(config.SEED).integers(0, 37, (config.BOOTSTRAP_RESAMPLES, 37))
+    assert bootstrap_ci(values) == tuple(np.percentile(values[draws].mean(axis=1), [2.5, 97.5]))
+
+
+def test_bootstrap_with_groups_resamples_whole_groups():
+    values = np.array([1.0] * 10 + [0.0] * 10)
+    groups = np.array(["a"] * 10 + ["b"] * 10)
+    assert bootstrap_ci(values, groups) == (0.0, 1.0)  # two groups: a resample is all a, all b, or both
+    low, high = bootstrap_ci(values)
+    assert 0.0 < low < 0.5 < high < 1.0
